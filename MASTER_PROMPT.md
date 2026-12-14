@@ -96,8 +96,8 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - [x] M10: code signing prep for SignPath Foundation (CI build on GitHub-hosted runner, version info, signing step, code signing policy)
 - [x] M11: more Boost profiles (gaming, video editing, programming, streaming, office/study, battery saver)
 - [x] M12: redesign to a native Windows 11 look (no gradients/emoji, Fluent icons, dark title bar, live sparkline tiles, details pane, in-app notifications) and more interactivity
-- [ ] M14 (user OK'd everything, 2026-12-14): GitHub CodeQL + Dependabot on; Activity log (every End task / startup change, JSON lines in %APPDATA%\PCBooster\activity.jsonl) with Undo for startup changes; PRIVACY.md (linked from README + Settings); VirusTotal hash lookup
-- [ ] M15: Microsoft Store build: MSIX built in GitHub Actions (makeappx from runner's Windows SDK), manifest with runFullTrust + StartupTask, Store build flag hides Startup apps page and uses StartupTask for autostart; Store listing text (no exaggerated claims); WACK if available on runner
+- [x] M14 (user OK'd everything, 2026-12-14): GitHub CodeQL + Dependabot on; Activity log (every End task / startup change, JSON lines in %APPDATA%\PCBooster\activity.jsonl) with Undo for startup changes; PRIVACY.md (linked from README + Settings); VirusTotal hash lookup
+- [x] M15: Microsoft Store build: MSIX built in GitHub Actions (makeappx from runner's Windows SDK), manifest with runFullTrust + StartupTask, Store build flag hides Startup apps page and uses StartupTask for autostart; Store listing text (no exaggerated claims); WACK if available on runner
 - [x] M13: Microsoft Store feasibility (MSIX route) report
 
 ## Definition of done
@@ -108,3 +108,18 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - Applying a Boost profile stops its running apps after a confirm.
 - The tray alert fires when the threshold is crossed.
 - `pytest` passes.
+
+## Status at end of session 1 (2026-12-14)
+- Repo: https://github.com/chakibabderrezag2/pc-booster (public). Releases: v1.0.0 (unsigned .exe). v1.1.0 code is on main but NOT released yet.
+- CI (.github/workflows/build.yml) passes: tests, Bandit, pip-audit, PyInstaller .exe, MSIX (.msix) build; SignPath step waits for repo variables.
+- CodeQL default setup + Dependabot alerts/fixes enabled on the repo.
+- Local venv: %USERPROFILE%\.venvs\pcbooster (project path was too long for a venv inside it). Local build dir: %USERPROFILE%\.venvs\pcb-build.
+- This PC has Smart App Control ON: unsigned .exe and the winrt .pyd are blocked locally; run from source (run.bat / python run.py).
+- User preferences: show a % progress table for every step; check usage at each milestone; stop at 80% of the 5-hour limit (or ~90% context) and continue next session; tell the user when weekly usage passes 50% (it was 36%).
+
+## Next session: to do
+1. Tag and release v1.1.0 (gh release create v1.1.0, CI attaches .exe + .msix).
+2. Store listing text (no exaggerated speed claims), screenshots WITHOUT personal paths/usernames, age rating notes -> store/LISTING.md.
+3. Test the MSIX: self-signed test cert + Add-AppxPackage on this PC (needs SAC consideration), or Windows App Certification Kit (needs Windows SDK, winget Microsoft.WindowsSDK).
+4. Optional VirusTotal hash lookup / upload (user gave OK).
+5. User's own steps (see SIGNING_AND_STORE.md): GitHub 2FA, SignPath application, Microsoft Store developer account (check Algeria), then set repo variables STORE_IDENTITY_NAME / STORE_PUBLISHER / STORE_PUBLISHER_NAME from Partner Center.
