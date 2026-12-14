@@ -59,10 +59,13 @@ def end_notepad():
         w._run_stop(groups, force=False)
 
 
-def select_first_process():
+def select_first_process(tries=10):
     t = w.processes.table
     if t.model().rowCount():
+        t.setFocus()
         t.selectRow(0)
+    if not t.selectionModel().selectedRows() and tries:
+        QTimer.singleShot(200, lambda: select_first_process(tries - 1))
 
 
 pages = [(0, "1-home", None), (1, "2-processes", select_first_process), (3, "3-boost", None),
@@ -74,8 +77,8 @@ def shoot(i=0):
         idx, name, prep = pages[i]
         w.nav_buttons[idx].click()
         if prep:
-            QTimer.singleShot(600, prep)
-        QTimer.singleShot(1800, lambda: (w.grab().save(str(out / f"{name}.png")), shoot(i + 1)))
+            QTimer.singleShot(300, prep)
+        QTimer.singleShot(2500, lambda: (w.grab().save(str(out / f"{name}.png")), shoot(i + 1)))
     else:
         w.quit()
 
