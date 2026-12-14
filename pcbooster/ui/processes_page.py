@@ -7,7 +7,7 @@ import os
 import subprocess  # nosec B404 - only used to open Explorer with a fixed, full path
 import time
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSize, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QItemSelectionModel, QModelIndex, QSize, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QAction, QColor
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
                                QLineEdit, QMenu, QPushButton, QScrollArea, QTableView, QVBoxLayout, QWidget)
@@ -87,7 +87,7 @@ class ProcessModel(QAbstractTableModel):
             if c == 0:
                 return g.display + (f"  ({g.count})" if g.count > 1 else "")
             if c == 1:
-                return f"{g.ram / MB:,.0f} MB"
+                return ltr(f"{g.ram / MB:,.0f} MB")
             if c == 2:
                 return f"{g.cpu:.1f}%"
             if c == 3:
@@ -395,8 +395,16 @@ class ProcessesPage(QWidget):
             return
         idx = self.proxy.mapFromSource(self.model.index(row, 0))
         if idx.isValid():
-            self.table.selectRow(idx.row())
+            self.select_row(idx.row())
             self.table.scrollTo(idx, QAbstractItemView.PositionAtCenter)
+
+    def select_row(self, row: int):
+        """Select one table row. QTableView.selectRow() selects nothing in right-to-left layouts (Arabic),
+        so go through the selection model instead."""
+        idx = self.proxy.index(row, 0)
+        if idx.isValid():
+            self.table.selectionModel().setCurrentIndex(
+                idx, QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
 
     def sort_by(self, column: int):
         self.table.sortByColumn(column, Qt.DescendingOrder)

@@ -63,7 +63,7 @@ def select_first_process(tries=10):
     t = w.processes.table
     if t.model().rowCount():
         t.setFocus()
-        t.selectRow(0)
+        w.processes.select_row(0)
     if not t.selectionModel().selectedRows() and tries:
         QTimer.singleShot(200, lambda: select_first_process(tries - 1))
 

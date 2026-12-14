@@ -11,7 +11,7 @@ from pathlib import Path
 
 import psutil
 from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent
+from PySide6.QtGui import QAction, QCloseEvent, QFont, QFontMetrics
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QDialogButtonBox, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton,
                                QStackedWidget, QSystemTrayIcon, QVBoxLayout, QWidget)
@@ -146,6 +146,13 @@ class MainWindow(QMainWindow):
             self.nav.addButton(b, i)
             self.nav_buttons.append(b)
             sl.addWidget(b)
+        # Wide enough for the longest label (e.g. French "Applications de démarrage"), bold when selected.
+        self.nav_buttons[0].ensurePolished()
+        bold = QFont(self.nav_buttons[0].font())
+        bold.setBold(True)
+        fm = QFontMetrics(bold)
+        need = max(fm.horizontalAdvance(b.text()) for b in self.nav_buttons) + 16 + 12 + 24 + 20
+        side.setFixedWidth(max(232, need))
         sl.addStretch()
         self.admin_lbl = muted(tr("Administrator") if winapi.is_admin() else tr("Standard user"), wrap=False)
         self.admin_lbl.setContentsMargins(10, 0, 0, 0)

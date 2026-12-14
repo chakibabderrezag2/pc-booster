@@ -282,6 +282,6 @@
 "{size} video memory": "{size} من ذاكرة الفيديو",
 "{size} · {n}% of memory": "{size} · {n}% من الذاكرة",
 "{time} ago": "منذ {time}",
-"{used} of {total} GB": "{used} من {total} GB",
+"{used} of {total} GB": "{used} من ⁦{total} GB⁩",
 "…for at least": "…لمدة لا تقل عن"
 }
