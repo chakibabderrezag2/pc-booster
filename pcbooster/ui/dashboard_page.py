@@ -11,7 +11,7 @@ from ..core.config import load_known_hogs
 from ..core.insight import merged, top_users
 from ..core.suggest import fmt_bytes
 from . import theme
-from .widgets import card, glyph_label, icon_button, muted, secondary, section, title
+from .widgets import RingGauge, card, glyph_label, icon_button, muted, secondary, section, title
 
 
 class SuggestionRow(QFrame):
@@ -152,11 +152,12 @@ class DashboardPage(QWidget):
         lay.addWidget(title(tr("Home")))
 
         hero = card()
+        hero.setObjectName("hero")
         hl = QHBoxLayout(hero)
         hl.setContentsMargins(20, 16, 20, 16)
         hl.setSpacing(16)
-        self.hero_icon = glyph_label(theme.G.ROCKET, 28, theme.ACCENT)
-        hl.addWidget(self.hero_icon)
+        self.gauge = RingGauge(tr("Memory"), 96)   # 3D-looking memory ring
+        hl.addWidget(self.gauge)
         txt = QVBoxLayout()
         txt.setSpacing(2)
         self.headline = QLabel(tr("Checking what's running…"))
@@ -227,6 +228,7 @@ class DashboardPage(QWidget):
             r.check.setChecked(on)
 
     def _update_header(self):
+        self.gauge.set(self.ram_percent)
         n_all = len(self.rows)
         sel = self.selected()
         total = sum(self.ram_of.get(k, 0) for k in sel)

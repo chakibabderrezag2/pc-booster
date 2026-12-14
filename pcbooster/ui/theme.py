@@ -49,6 +49,18 @@ def _on_accent() -> str:
 ON_ACCENT = _on_accent()
 
 
+def mix(c1: str, c2: str, t: float) -> str:
+    """Blend two colors: t=0 gives c1, t=1 gives c2."""
+    a, b = QColor(c1), QColor(c2)
+    return QColor(round(a.red() + (b.red() - a.red()) * t), round(a.green() + (b.green() - a.green()) * t),
+                  round(a.blue() + (b.blue() - a.blue()) * t)).name()
+
+
+ACCENT_LIGHT = QColor(ACCENT).lighter(118).name()
+HERO_TOP = mix(SURFACE, ACCENT, 0.16)     # accent-tinted card for the Home hero
+HERO_BOTTOM = mix(SURFACE, "#000000", 0.08)
+
+
 def level_color(pct: float) -> str:
     return GREEN if pct < 70 else AMBER if pct < 88 else RED
 
@@ -69,7 +81,8 @@ QPushButton#nav {{
     text-align: left; padding: 8px 12px; border: none; border-radius: 5px; background: transparent; color: {TEXT};
 }}
 QPushButton#nav:hover {{ background: #2d2d2d; }}
-QPushButton#nav:checked {{ background: #2d2d2d; font-weight: 600; }}
+QPushButton#nav:checked {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {mix("#2d2d2d", ACCENT, 0.14)},
+    stop:1 #2d2d2d); font-weight: 600; }}
 QPushButton {{
     background: #2d2d2d; border: 1px solid #353535; border-bottom-color: #2a2a2a; border-radius: 5px;
     padding: 6px 14px; min-height: 20px;
@@ -77,7 +90,8 @@ QPushButton {{
 QPushButton:hover {{ background: #323232; }}
 QPushButton:pressed {{ background: #272727; color: {TEXT2}; }}
 QPushButton:disabled {{ color: #5d5d5d; background: #262626; border-color: #2c2c2c; }}
-QPushButton#accent {{ background: {ACCENT}; color: {ON_ACCENT}; border: 1px solid {ACCENT}; font-weight: 600; }}
+QPushButton#accent {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {ACCENT_LIGHT}, stop:1 {ACCENT});
+    color: {ON_ACCENT}; border: 1px solid {QColor(ACCENT).darker(115).name()}; font-weight: 600; }}
 QPushButton#accent:hover {{ background: {QColor(ACCENT).darker(110).name()}; }}
 QPushButton#accent:pressed {{ background: {QColor(ACCENT).darker(125).name()}; }}
 QPushButton#accent:disabled {{ background: #3a3a3a; color: #7a7a7a; border-color: #3a3a3a; }}
@@ -86,6 +100,8 @@ QPushButton#subtle:hover {{ background: #2d2d2d; color: {TEXT}; }}
 QPushButton#link {{ background: transparent; border: none; color: {ACCENT}; padding: 4px 6px; }}
 QPushButton#link:hover {{ text-decoration: underline; }}
 QFrame#card {{ background: {SURFACE}; border: 1px solid {STROKE_SOFT}; border-radius: 7px; }}
+QFrame#hero {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {HERO_TOP}, stop:1 {HERO_BOTTOM});
+    border: 1px solid {mix(STROKE_SOFT, ACCENT, 0.25)}; border-radius: 9px; }}
 QFrame#row {{ background: {SURFACE}; border: 1px solid {STROKE_SOFT}; border-radius: 5px; }}
 QFrame#row:hover {{ background: {SURFACE_HI}; }}
 QFrame#row[selected="true"] {{ border-color: {ACCENT}; }}

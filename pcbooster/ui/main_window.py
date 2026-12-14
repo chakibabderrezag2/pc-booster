@@ -10,9 +10,9 @@ import time
 from pathlib import Path
 
 import psutil
-from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QDialogButtonBox, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton,
                                QStackedWidget, QSystemTrayIcon, QVBoxLayout, QWidget)
 
@@ -28,7 +28,7 @@ from .dashboard_page import DashboardPage
 from .processes_page import ProcessesPage
 from .settings_page import SettingsPage
 from .startup_page import StartupPage
-from .widgets import InfoBar, MetricTile, muted, run_in_background, secondary
+from .widgets import InfoBar, MetricTile, animations_enabled, muted, run_in_background, secondary
 from .worker import CollectorThread
 
 RUN_PY = Path(__file__).resolve().parents[2] / "run.py"
@@ -191,7 +191,8 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Starting…")
         self.statusBar().setSizeGripEnabled(False)
 
-        self.nav.idClicked.connect(self.stack.setCurrentIndex)
+        self.nav.idClicked.connect(self.go_to_page)
+        self._last_page = 0
         self.packaged = packaged.is_packaged()
         if self.packaged:
             # Store (MSIX) version: registry writes are redirected into the app's private copy, so changing other
@@ -425,6 +426,35 @@ class MainWindow(QMainWindow):
                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
             exe, params = launch_target("--replace")
             ctypes.windll.shell32.ShellExecuteW(None, "open", exe, params, None, 1)
+
+    def go_to_page(self, i: int):
+        """Switch page with a short slide-and-fade. A picture of the old page is animated, not the live widgets,
+        so tables and lists stay fast. Skipped when Windows animation effects are off."""
+        if i == self.stack.currentIndex():
+            return
+        if not (animations_enabled() and self.isVisible()):
+            self.stack.setCurrentIndex(i)
+            return
+        shot = QLabel(self.stack)
+        shot.setPixmap(self.stack.currentWidget().grab())
+        shot.setGeometry(self.stack.rect())
+        self.stack.setCurrentIndex(i)
+        new = self.stack.currentWidget()
+        shot.show()
+        shot.raise_()
+        fx = QGraphicsOpacityEffect(shot)
+        shot.setGraphicsEffect(fx)
+        fade = QPropertyAnimation(fx, b"opacity", shot, duration=200, startValue=1.0, endValue=0.0,
+                                  easingCurve=QEasingCurve.OutCubic)
+        d = -24 if i > self._last_page else 24
+        if self.layoutDirection() == Qt.RightToLeft:
+            d = -d
+        slide = QPropertyAnimation(new, b"pos", new, duration=220, startValue=QPoint(-d, 0), endValue=QPoint(0, 0),
+                                   easingCurve=QEasingCurve.OutCubic)
+        fade.finished.connect(shot.deleteLater)
+        fade.start()
+        slide.start()
+        self._last_page = i
 
     def restart_as_admin(self):
         exe, params = launch_target("--replace")

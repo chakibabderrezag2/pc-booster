@@ -112,7 +112,7 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 
 - [x] M16 (session 2): Home card "Using your PC the most": top memory/CPU/GPU program, plain-language why (core/insight.py), advice; merged when one program tops several
 
-- [ ] M17 (session 2, user request): app gets motion, richer colors, English/French/Arabic (RTL), 3D look.
+- [x] M17 (session 2, user request): app gets motion, richer colors, English/French/Arabic (RTL), 3D look.
   - i18n: pcbooster/i18n.py tr("English", **kw), English text is the key; data/i18n/fr.json, ar.json; Qt qtbase translations; language in Settings (Auto/EN/FR/AR), applied on restart; RTL for Arabic; paths/commands stay LTR; test checks every tr() key exists in both files with same placeholders
   - Motion only on events (150-250 ms), none while idle; respect Windows "Animation effects" off; page change = snapshot of old page sliding/fading (mirrored in RTL)
   - 3D with QPainter only (no Qt3D): shaded memory ring gauge on Home, painted card shadows, hover lift
@@ -130,6 +130,6 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 ## Next session: to do
 1. ~~Tag and release v1.1.0~~ done (session 2, with the "Using your PC the most" card).
 2. ~~Store listing text~~ done: store/LISTING.md (screenshots still needed, without personal paths).
-3. Test the MSIX: msix-test workflow. Proven on v1.1.0: install, run, Startup page hidden, uninstall clean. Still to prove on a newer build: --selftest (StartupTask + winrt bundled). Store screenshots come from that run (clean machine).
+3. Test the MSIX: msix-test workflow. Proven on v1.1.0: install, run, Startup page hidden, uninstall clean. Proven on the 7c4b114 build: --selftest packaged=true, StartupTask enable/disable works (after fixing WinRT await). Store screenshots come from that run (clean machine).
 4. Optional VirusTotal hash lookup / upload (user gave OK).
 5. User's own steps (see SIGNING_AND_STORE.md): GitHub 2FA, SignPath application, Microsoft Store developer account (check Algeria), then set repo variables STORE_IDENTITY_NAME / STORE_PUBLISHER / STORE_PUBLISHER_NAME from Partner Center.
