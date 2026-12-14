@@ -153,4 +153,5 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - Website: EN/FR/AR with a fully working multi-page demo (sample data).
 - Store: screenshots in store/screenshots/{en,fr,ar}, listings LISTING(.fr/.ar).md.
 - Waiting: Microsoft and SecureAge false-positive answers for v1.2.0.
-- Next: SignPath code signing (user: GitHub 2FA, then apply at signpath.org/apply; see SIGNING_AND_STORE.md), then the Microsoft Store account.
+- GitHub 2FA is on (authenticator app, GitHub Mobile, SMS). SignPath Foundation application submitted 2026-12-14 (honest reputation: new project, 0 stars, ~11 downloads, so it may be refused or deferred). When approved: add SIGNPATH_* variables/secret (SIGNING_AND_STORE.md step 3), then release v1.2.2.
+- If SignPath declines: build reputation (stars, downloads, posts), reapply; meanwhile Microsoft Store account (removes warnings too).

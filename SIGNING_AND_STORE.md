@@ -11,8 +11,8 @@
 - The signing step is in the workflow and switches on by itself once the settings below exist
 
 **You do (in this order)**
-1. Turn on **two-factor authentication** on GitHub: Settings → Password and authentication. SignPath requires it.
-2. Apply at **https://signpath.org/apply**. Suggested answers:
+1. ~~Turn on **two-factor authentication** on GitHub~~ done.
+2. ~~Apply at **https://signpath.org/apply**~~ submitted 2026-12-14; waiting for SignPath's answer. Suggested answers:
    - Project name: PC Booster
    - Repository: https://github.com/chakibabderrezag2/pc-booster
    - License: MIT
