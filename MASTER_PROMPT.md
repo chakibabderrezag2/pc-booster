@@ -120,8 +120,8 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - User preferences: show a % progress table for every step; check usage at each milestone; stop at 80% of the 5-hour limit (or ~90% context) and continue next session; tell the user when weekly usage passes 50% (it was 36%).
 
 ## Next session: to do
-1. Tag and release v1.1.0 (gh release create v1.1.0, CI attaches .exe + .msix).
-2. Store listing text (no exaggerated speed claims), screenshots WITHOUT personal paths/usernames, age rating notes -> store/LISTING.md.
+1. ~~Tag and release v1.1.0~~ done (session 2, with the "Using your PC the most" card).
+2. ~~Store listing text~~ done: store/LISTING.md (screenshots still needed, without personal paths).
 3. Test the MSIX: self-signed test cert + Add-AppxPackage on this PC (needs SAC consideration), or Windows App Certification Kit (needs Windows SDK, winget Microsoft.WindowsSDK).
 4. Optional VirusTotal hash lookup / upload (user gave OK).
 5. User's own steps (see SIGNING_AND_STORE.md): GitHub 2FA, SignPath application, Microsoft Store developer account (check Algeria), then set repo variables STORE_IDENTITY_NAME / STORE_PUBLISHER / STORE_PUBLISHER_NAME from Partner Center.
