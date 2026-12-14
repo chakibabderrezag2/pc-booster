@@ -33,7 +33,8 @@
   .win:hover { transform:perspective(1600px) rotateX(0); }
   .titlebar { height:34px; display:flex; align-items:center; gap:8px; padding:0 14px; color:var(--text2); font-size:13px; background:#1b1b1b; }
   .titlebar .dots { margin-inline-start:auto; letter-spacing:14px; color:var(--text3); }
-  .app { display:grid; grid-template-columns:180px 1fr; min-height:420px; }
+  .app { display:grid; grid-template-columns:180px 1fr; min-height:480px; }
+  .content { min-width:0; }
   nav { background:#1c1c1c; padding:12px 8px; }
   nav div { padding:9px 12px; border-radius:5px; color:var(--text2); font-size:14px; }
   nav div.on { background:linear-gradient(90deg,#60cdff24,#2d2d2d); color:#fff; font-weight:600; }
@@ -69,6 +70,45 @@
   .langs button[aria-pressed=true] { background:var(--card); color:#fff; border-color:var(--accent); }
   .ltr { direction:ltr; unicode-bidi:isolate; }
   .toast { margin-top:10px; padding:9px 12px; border-radius:6px; background:#393d1b; color:#dff0b8; font-size:14px; display:none; }
+  /* demo pages */
+  nav div { cursor:pointer; transition:background .15s; }
+  nav div:hover { background:#2a2a2a; }
+  nav div:focus-visible, .pt tr:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .badge { font-size:11px; padding:1px 8px; border-radius:10px; background:#3a3214; color:var(--amber); }
+  .page { animation:pgin .22s ease-out; }
+  @keyframes pgin { from { opacity:0; transform:translateX(var(--dx,14px)); } }
+  [dir=rtl] .page { --dx:-14px; }
+  #other h3 { margin:14px 0 2px; font-size:19px; }
+  .muted { color:var(--text3); font-size:13px; }
+  .ptop { display:flex; align-items:center; gap:12px; margin:14px 0 8px; }
+  .search, #other select, #other input[type=number] { background:#1c1c1c; color:var(--text); border:1px solid var(--stroke); border-bottom-color:#8a8a8a; border-radius:5px; padding:6px 10px; font:inherit; font-size:14px; }
+  .search { flex:1; max-width:280px; }
+  .num { width:80px; }
+  .split { display:grid; grid-template-columns:1fr 220px; gap:10px; align-items:start; }
+  .tw { overflow-x:auto; }
+  .pt { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
+  .pt th { text-align:start; font-weight:400; color:var(--text3); padding:6px 8px; border-bottom:1px solid var(--stroke); white-space:nowrap; }
+  .pt th[data-s] { cursor:pointer; } .pt th[data-s]:hover { color:#fff; }
+  .pt td { padding:6px 8px; border-bottom:1px solid #2a2a2a; white-space:nowrap; }
+  .pt tbody tr { cursor:default; transition:background .12s; } .pt tbody tr:hover { background:#2a2a2a; } .pt tr.sel { background:#60cdff1f; }
+  .pt .ic, .det .ic, .plist .ic { width:20px; height:20px; border-radius:5px; display:inline-grid; place-items:center; font-size:11px; font-weight:700; vertical-align:middle; }
+  .st-sug { color:var(--amber); } .st-prot { color:var(--text3); } .st-use { color:var(--gpu); }
+  .det { background:var(--card); border-radius:7px; padding:12px; margin-top:8px; font-size:14px; }
+  .det p { margin:8px 0; } .dst { font-size:13px; }
+  .small-btn { padding:6px 12px; font-size:13px; }
+  .btn:disabled { opacity:.5; transform:none; cursor:default; }
+  .sw { width:40px; height:20px; border-radius:10px; border:1px solid #9a9a9a; background:transparent; position:relative; cursor:pointer; vertical-align:middle; }
+  .sw::after { content:""; position:absolute; top:3px; inset-inline-start:3px; width:12px; height:12px; border-radius:50%; background:#c5c5c5; transition:inset-inline-start .15s; }
+  .sw[aria-checked=true] { background:var(--accent); border-color:var(--accent); }
+  .sw[aria-checked=true]::after { inset-inline-start:23px; background:#001b29; }
+  .swl { display:inline-block; min-width:64px; font-size:13px; color:var(--text2); }
+  .profs { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .prof { background:var(--card); border:1px solid var(--stroke); color:var(--text2); border-radius:5px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .prof.on { border-color:var(--accent); color:#fff; background:#60cdff1f; }
+  .plist { list-style:none; padding:0; margin:8px 0; columns:2; } .plist li { margin:4px 0; }
+  #other label { display:inline-flex; align-items:center; gap:8px; }
+  @media (max-width:760px) { .split { grid-template-columns:1fr; } .plist { columns:1; } }
+  @media (prefers-reduced-motion: reduce) { .page { animation:none; } }
   /* features */
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:22px; }
   .f { background:var(--surface); border:1px solid var(--stroke); border-radius:9px; padding:18px; transition:transform .2s; }
@@ -77,7 +117,7 @@
   .f p { margin:0; color:var(--text2); font-size:15px; }
   ol li { margin:6px 0; color:var(--text2); }
   footer { padding:30px 0 50px; color:var(--text3); font-size:14px; border-top:1px solid #262626; }
-  @media (max-width:760px) { .app { grid-template-columns:1fr; } nav { display:none; } .tiles { grid-template-columns:1fr 1fr 1fr; } .win { transform:none; } }
+  @media (max-width:760px) { .app { grid-template-columns:1fr; } nav { display:flex; overflow-x:auto; gap:4px; padding:6px; scrollbar-width:none; } nav div { white-space:nowrap; } .tiles { grid-template-columns:1fr 1fr 1fr; } .win { transform:none; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .win { transform:none; } }
 </style>
 </head>
@@ -102,7 +142,7 @@
     <h2 data-i="demoH">Try it here</h2>
     <p class="small" data-i="demoP">An interactive demo with sample data. Tick programs, then click <b>End selected</b>. The real app does this with the programs running on your PC.</p>
     <div class="win" style="margin-top:20px">
-      <div class="titlebar"><img src="icon.png" width="16" alt=""> PC Booster <span class="dots">– ▢ ✕</span></div>
+      <div class="titlebar"><img src="icon.png" width="16" alt=""> PC Booster <span class="badge" data-i="sample">Sample data</span><span class="dots">– ▢ ✕</span></div>
       <div class="app">
         <nav><div class="on" data-i="navHome">Home</div><div data-i="navProc">Processes</div><div data-i="navStart">Startup apps</div><div data-i="navBoost">Boost</div><div data-i="navAct">Activity</div><div data-i="navSet">Settings</div></nav>
         <div class="content">
@@ -111,12 +151,15 @@
             <div class="tile"><small data-i="mem">Memory</small><b id="ram">88%</b><canvas id="gr"></canvas></div>
             <div class="tile"><small data-i="gpu">GPU</small><b id="gpu">12%</b><canvas id="gg"></canvas></div>
           </div>
+          <div id="home">
           <div class="hero">
             <canvas id="ring" width="180" height="180" style="width:90px;height:90px"></canvas>
             <div><h3 id="head">You can free about 2.3 GB of memory</h3><p id="sub">4 programs are running in the background or haven't been used for a while.</p></div>
             <button class="btn primary" id="end">End selected</button>
           </div>
           <div id="list"></div>
+          </div>
+          <div id="other" hidden></div>
           <div class="toast" id="toast"></div>
           <p class="note" data-i="note">Nothing ends until you click. Windows and security programs are protected.</p>
         </div>
@@ -287,32 +330,137 @@ function setLang(l) {
   render(); showToast();
 }
 document.querySelectorAll(".langs button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+// ---- demo pages (sample data only) ----
+Object.assign(L.en, {
+  sample: "Sample data", search: "Type a name to search", cName: "Name", cMem: "Memory", cCpu: "CPU", cGpu: "GPU", cStatus: "Status",
+  stUse: "In use", stSug: "Can be ended", stProt: "Protected", stBgd: "Background", endTask: "End task", whyH: "Why it can be ended:",
+  detUse: "It's the app you're using right now, so this is expected.", detProt: "Part of Windows or your security software, so PC Booster won't end it.",
+  detBg: "It runs in the background. You can end it if you don't need it.",
+  pick: "Click a program to see the details.", nProg: n => `Programs: ${n}`, explorer: "Windows Explorer",
+  stH: "Startup apps", stP: "Programs that start automatically with Windows. Turning one off does not uninstall it: it just won't start next time.",
+  cPub: "Publisher", on: "On", off: "Off",
+  bH: "Boost", bP: "Pick what you're about to do. PC Booster ends the programs that get in the way of it. Windows programs are never touched.",
+  prof: [["Gaming", "Frees RAM and GPU for games. Keeps Discord and your game launchers."],
+         ["Video editing", "Gives Premiere, DaVinci or CapCut the most RAM and GPU, and stops cloud sync from slowing renders."],
+         ["Programming", "Keeps your browser, editor and chat; stops game launchers, overlays and background helpers."],
+         ["Streaming", "Leaves OBS, your game and Discord alone; stops apps that cause stutter or notifications."],
+         ["Office & study", "Fewer distractions: stops games, launchers and chat apps while you work."],
+         ["Battery saver", "For laptops on battery: stops everything running in the background that you don't need."]],
+  running: s => `running, ${s}`, notRunning: "not running", boostNow: "Boost now",
+  boostInfo: (n, t, s) => `Running now: ${n} of ${t} programs in this profile. Boosting frees about ${s}.`,
+  boostNone: "None of the programs in this profile are running right now.",
+  aH: "Activity", aP: "Everything PC Booster has changed on this PC. Startup changes can be undone here. Ended programs can simply be opened again.",
+  aEmpty: "Nothing yet. When you end a program or change a startup app, it shows up here.",
+  cWhen: "When", cWhat: "What", cProg: "Program", kEnd: s => `Ended · freed ${s}`, kOff: "Turned off at startup", kOn: "Turned on at startup",
+  undo: "Undo", undone: "Undone",
+  sH: "Settings", sLang: "Language", sAlerts: "Alerts", sNotify: "Notify me when memory stays high", sThr: "Memory alert threshold",
+  sFor: "…for at least", sSec: "s", sNote: "In this demo, settings only change this page (the language switch changes the whole site).",
+});
+Object.assign(L.fr, {
+  sample: "Données d'exemple", search: "Tapez un nom pour rechercher", cName: "Nom", cMem: "Mémoire", cCpu: "Processeur", cGpu: "GPU", cStatus: "État",
+  stUse: "En cours d'utilisation", stSug: "Peut être arrêté", stProt: "Protégé", stBgd: "Arrière-plan", endTask: "Fin de tâche", whyH: "Pourquoi l'arrêter :",
+  detUse: "C'est l'application que vous utilisez, c'est donc normal.", detProt: "Fait partie de Windows ou de votre logiciel de sécurité, PC Booster ne l'arrêtera donc pas.",
+  detBg: "Il tourne en arrière-plan. Vous pouvez l'arrêter si vous n'en avez pas besoin.",
+  pick: "Cliquez sur un programme pour voir les détails.", nProg: n => `Programmes : ${n}`, explorer: "Explorateur Windows",
+  stH: "Applications de démarrage", stP: "Programmes qui démarrent automatiquement avec Windows. En désactiver un ne le désinstalle pas : il ne démarrera simplement plus.",
+  cPub: "Éditeur", on: "Activé", off: "Désactivé",
+  bH: "Boost", bP: "Choisissez ce que vous allez faire. PC Booster arrête les programmes qui gênent. Les programmes Windows ne sont jamais touchés.",
+  prof: [["Jeux", "Libère la RAM et le GPU pour les jeux. Garde Discord et vos lanceurs de jeux."],
+         ["Montage vidéo", "Donne un maximum de RAM et de GPU à Premiere, DaVinci ou CapCut, et empêche la synchro cloud de ralentir les rendus."],
+         ["Programmation", "Garde votre navigateur, votre éditeur et votre messagerie ; arrête les lanceurs de jeux, les superpositions et les assistants en arrière-plan."],
+         ["Streaming", "Ne touche pas à OBS, votre jeu et Discord ; arrête les applications qui causent saccades ou notifications."],
+         ["Bureau et études", "Moins de distractions : arrête les jeux, les lanceurs et les messageries pendant que vous travaillez."],
+         ["Économie de batterie", "Pour les portables sur batterie : arrête tout ce qui tourne en arrière-plan sans utilité."]],
+  running: s => `actif, ${s}`, notRunning: "inactif", boostNow: "Booster maintenant",
+  boostInfo: (n, t, s) => `En cours d'exécution : ${n} programmes sur ${t} de ce profil. Le boost libère environ ${s}.`,
+  boostNone: "Aucun programme de ce profil ne tourne actuellement.",
+  aH: "Activité", aP: "Tout ce que PC Booster a modifié sur ce PC. Les changements de démarrage peuvent être annulés ici. Les programmes arrêtés peuvent simplement être rouverts.",
+  aEmpty: "Rien pour l'instant. Quand vous arrêtez un programme ou modifiez une application de démarrage, cela apparaît ici.",
+  cWhen: "Quand", cWhat: "Action", cProg: "Programme", kEnd: s => `Arrêté · ${s} libérés`, kOff: "Désactivé au démarrage", kOn: "Activé au démarrage",
+  undo: "Annuler", undone: "Annulé",
+  sH: "Paramètres", sLang: "Langue", sAlerts: "Alertes", sNotify: "M'avertir quand la mémoire reste élevée", sThr: "Seuil d'alerte mémoire",
+  sFor: "…pendant au moins", sSec: "s", sNote: "Dans cette démo, les paramètres ne changent que cette page (le choix de langue change tout le site).",
+});
+Object.assign(L.ar, {
+  sample: "بيانات تجريبية", search: "اكتب اسمًا للبحث", cName: "الاسم", cMem: "الذاكرة", cCpu: "المعالج", cGpu: "معالج الرسوميات", cStatus: "الحالة",
+  stUse: "قيد الاستخدام", stSug: "يمكن إنهاؤه", stProt: "محمي", stBgd: "في الخلفية", endTask: "إنهاء المهمة", whyH: "لماذا يمكن إنهاؤه:",
+  detUse: "إنه التطبيق الذي تستخدمه الآن، لذا هذا متوقع.", detProt: "جزء من Windows أو من برنامج الحماية، لذلك لن يُنهيه PC Booster.",
+  detBg: "يعمل في الخلفية. يمكنك إنهاؤه إن لم تكن بحاجة إليه.",
+  pick: "انقر على برنامج لعرض التفاصيل.", nProg: n => `البرامج: ${n}`, explorer: "مستكشف Windows",
+  stH: "تطبيقات بدء التشغيل", stP: "برامج تبدأ تلقائيًا مع Windows. تعطيل أحدها لا يُزيل تثبيته: فقط لن يبدأ في المرة القادمة.",
+  cPub: "الناشر", on: "مفعّل", off: "معطّل",
+  bH: "تسريع", bP: "اختر ما ستقوم به. يُنهي PC Booster البرامج التي تعيقه. لا تُمسّ برامج Windows أبدًا.",
+  prof: [["الألعاب", "يحرر الذاكرة ومعالج الرسوميات للألعاب. يُبقي Discord ومشغّلات ألعابك."],
+         ["تحرير الفيديو", "يمنح Premiere أو DaVinci أو CapCut أكبر قدر من الذاكرة ومعالج الرسوميات، ويمنع المزامنة السحابية من إبطاء التصيير."],
+         ["البرمجة", "يُبقي المتصفح والمحرر وتطبيق الدردشة، ويوقف مشغّلات الألعاب وطبقات التراكب والمساعدات العاملة في الخلفية."],
+         ["البث المباشر", "لا يمسّ OBS ولعبتك وDiscord، ويوقف التطبيقات التي تسبب التقطع أو الإشعارات."],
+         ["العمل المكتبي والدراسة", "مشتتات أقل: يوقف الألعاب والمشغّلات وتطبيقات الدردشة أثناء عملك."],
+         ["توفير البطارية", "للحواسيب المحمولة على البطارية: يوقف كل ما يعمل في الخلفية ولا تحتاجه."]],
+  running: s => `يعمل، ${s}`, notRunning: "متوقف", boostNow: "سرّع الآن",
+  boostInfo: (n, t, s) => `يعمل الآن ${n} من أصل ${t} من برامج ملف التعريف هذا. يحرر التسريع حوالي ${s}.`,
+  boostNone: "لا يعمل أي برنامج من ملف التعريف هذا الآن.",
+  aH: "النشاط", aP: "كل ما غيّره PC Booster على هذا الحاسوب. يمكن التراجع عن تغييرات بدء التشغيل من هنا، ويمكن ببساطة إعادة فتح البرامج التي أُنهيت.",
+  aEmpty: "لا شيء بعد. عندما تُنهي برنامجًا أو تغيّر تطبيق بدء تشغيل، سيظهر هنا.",
+  cWhen: "الوقت", cWhat: "الإجراء", cProg: "البرنامج", kEnd: s => `أُنهي · تم تحرير ${s}`, kOff: "عُطّل في بدء التشغيل", kOn: "فُعّل في بدء التشغيل",
+  undo: "تراجع", undone: "تم التراجع",
+  sH: "الإعدادات", sLang: "اللغة", sAlerts: "التنبيهات", sNotify: "نبّهني عندما تبقى الذاكرة مرتفعة", sThr: "حد تنبيه الذاكرة",
+  sFor: "…لمدة لا تقل عن", sSec: "ث", sNote: "في هذا العرض التوضيحي، لا تغيّر الإعدادات إلا هذه الصفحة (تغيير اللغة يشمل الموقع كله).",
+});
+
 const progs = [
-  { n:"Discord", c:"#5865f2", t:"D", mb:610 },
-  { n:"Steam", c:"#1b2838", t:"S", mb:840 },
-  { n:"OneDrive", c:"#0f6cbd", t:"O", mb:150 },
-  { n:"Spotify", c:"#1db954", t:"♪", mb:720 },
+  { k:"discord", n:"Discord", c:"#5865f2", t:"D", mb:610, cpu:1.2, gpu:0.4, st:"sug", why:0 },
+  { k:"steam", n:"Steam", c:"#1b2838", t:"S", mb:840, cpu:0.8, gpu:0.2, st:"sug", why:1 },
+  { k:"onedrive", n:"OneDrive", c:"#0f6cbd", t:"O", mb:150, cpu:0.3, gpu:0, st:"sug", why:2 },
+  { k:"spotify", n:"Spotify", c:"#1db954", t:"♪", mb:720, cpu:0.5, gpu:0.1, st:"sug", why:3 },
+  { k:"chrome", n:"Google Chrome", c:"#4285f4", t:"C", mb:1450, cpu:6.4, gpu:3.1, st:"use" },
+  { k:"code", n:"Visual Studio Code", c:"#0078d4", t:"V", mb:520, cpu:2.1, gpu:0.3, st:"bg" },
+  { k:"obs", n:"OBS Studio", c:"#302e31", t:"●", mb:380, cpu:3.0, gpu:4.6, st:"bg" },
+  { k:"teams", n:"Microsoft Teams", c:"#4b53bc", t:"T", mb:430, cpu:0.6, gpu:0.2, st:"bg" },
+  { k:"epic", n:"Epic Games Launcher", c:"#2a2a2a", t:"E", mb:310, cpu:0.4, gpu:0.1, st:"bg" },
+  { k:"explorer", n:"", c:"#e8a33d", t:"▤", mb:140, cpu:0.7, gpu:0.5, st:"prot" },
+  { k:"defender", n:"Microsoft Defender", c:"#107c10", t:"⛨", mb:210, cpu:0.9, gpu:0, st:"prot" },
 ];
+const byK = Object.fromEntries(progs.map(p => [p.k, p]));
+const pname = p => p.k === "explorer" ? T.explorer : p.n;
+const startup = [
+  { k:"discord", pub:"Discord Inc.", on:true }, { k:"steam", pub:"Valve Corporation", on:true },
+  { k:"onedrive", pub:"Microsoft Corporation", on:true }, { k:"spotify", pub:"Spotify AB", on:true },
+  { k:"teams", pub:"Microsoft Corporation", on:false }, { k:"epic", pub:"Epic Games, Inc.", on:true },
+];
+const profiles = [["onedrive", "teams", "code"], ["onedrive", "discord", "steam", "epic", "spotify"], ["steam", "epic", "obs", "spotify"],
+                  ["teams", "onedrive", "code", "epic"], ["steam", "epic", "discord", "spotify"], ["discord", "steam", "onedrive", "spotify", "epic", "teams", "obs"]];
+const log = [];   // {ts, kind, k, mb, s (startup entry), undone}
 const TOTAL = 8192;
-let used = 7210, shown = used;
+let used = 7210, shown = used, page = 0, sortBy = "mb", sortDesc = true, query = "", selK = null, profSel = 0;
 const list = document.getElementById("list");
 // sizes stay left-to-right inside Arabic text (LRI ... PDI)
-const fmt = mb => "\u2066" + (mb >= 1024 ? (mb / 1024).toFixed(1).replace(".", lang === "fr" ? "," : ".") + "\u00a0" + T.gb : mb + "\u00a0" + T.mb) + "\u2069";
-function render() {
+const fmt = mb => "⁦" + (mb >= 1024 ? (mb / 1024).toFixed(1).replace(".", lang === "fr" ? "," : ".") + " " + T.gb : mb + " " + T.mb) + "⁩";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const icon = p => `<span class="ic" style="background:${p.c}">${p.t}</span>`;
+
+function endProgs(ps) {   // the demo's "End task": remove, free memory, log it
+  let freed = 0;
+  ps.forEach(p => { p.gone = true; freed += p.mb; log.unshift({ ts: Date.now(), kind: "end", k: p.k, mb: p.mb }); });
+  used -= freed;
+  if (ps.length) { lastToast = [ps.length, freed]; showToast(); }
+  return freed;
+}
+function render() {   // Home suggestions
   list.innerHTML = "";
   progs.forEach((p, i) => {
-    if (p.gone) return;
+    if (p.gone || p.st !== "sug") return;
     const r = document.createElement("label"); r.className = "row"; r.id = "r" + i;
-    r.innerHTML = `<input type="checkbox"${p.off ? "" : " checked"}><span class="ic" style="background:${p.c}">${p.t}</span>
-      <span><b>${p.n}</b><br><span class="why">${T.why[i]}</span></span><span class="mb" dir="ltr">${fmt(p.mb)}</span>`;
+    r.innerHTML = `<input type="checkbox"${p.off ? "" : " checked"}>${icon(p)}
+      <span><b>${pname(p)}</b><br><span class="why">${T.why[p.why]}</span></span><span class="mb" dir="ltr">${fmt(p.mb)}</span>`;
     r.querySelector("input").onchange = e => { p.off = !e.target.checked; header(); };
     list.appendChild(r);
   });
   header();
+  showPage(page, false);
 }
 function selected() { return progs.map((p, i) => [p, document.querySelector(`#r${i} input`)]).filter(([p, b]) => b && b.checked && !p.gone); }
 function header() {
-  const left = progs.filter(p => !p.gone), sel = selected(), mb = sel.reduce((a, [p]) => a + p.mb, 0);
+  const left = progs.filter(p => !p.gone && p.st === "sug"), sel = selected(), mb = sel.reduce((a, [p]) => a + p.mb, 0);
   const all = left.reduce((a, p) => a + p.mb, 0);
   document.getElementById("head").textContent = left.length ? T.head(fmt(all)) : T.good;
   document.getElementById("sub").textContent = left.length ? T.sub(left.length) : T.none;
@@ -321,16 +469,103 @@ function header() {
 }
 let lastToast = null;
 document.getElementById("end").onclick = () => {
-  const sel = selected(); let freed = 0;
-  sel.forEach(([p]) => { p.gone = true; freed += p.mb; document.getElementById("r" + progs.indexOf(p)).classList.add("gone"); });
-  setTimeout(() => { sel.forEach(([p]) => { const r = document.getElementById("r" + progs.indexOf(p)); if (r) r.remove(); }); header(); }, 380);
-  used -= freed;
-  lastToast = [sel.length, freed]; showToast();
+  const sel = selected().map(([p]) => p);
+  sel.forEach(p => document.getElementById("r" + progs.indexOf(p)).classList.add("gone"));
+  endProgs(sel);
+  setTimeout(() => { sel.forEach(p => { const r = document.getElementById("r" + progs.indexOf(p)); if (r) r.remove(); }); header(); }, 380);
 };
 function showToast() {
   const t = document.getElementById("toast"); if (!lastToast) { t.style.display = "none"; return; }
   t.style.display = "block"; t.textContent = T.toast(lastToast[0], fmt(lastToast[1]));
 }
+
+// ---- pages ----
+const other = document.getElementById("other"), home = document.getElementById("home");
+document.querySelectorAll("nav div").forEach((d, i) => {
+  d.tabIndex = 0; d.setAttribute("role", "button");
+  d.onclick = () => showPage(i, true);
+  d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPage(i, true); } };
+});
+function showPage(i, animate) {
+  page = i;
+  document.querySelectorAll("nav div").forEach((d, j) => { d.classList.toggle("on", j === i); d.setAttribute("aria-current", j === i ? "page" : "false"); });
+  home.hidden = i !== 0; other.hidden = i === 0;
+  if (i) other.innerHTML = [, procPage, startPage, boostPage, actPage, setPage][i]();
+  const el = i ? other : home;
+  if (animate) { el.classList.remove("page"); void el.offsetWidth; el.classList.add("page"); }
+  if (i === 1) wireProc();
+}
+function stLabel(p) { return { sug: T.stSug, use: T.stUse, prot: T.stProt, bg: T.stBgd }[p.st]; }
+function procPage() {
+  const rows = progs.filter(p => !p.gone && pname(p).toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => { const x = sortBy === "n" ? pname(a).localeCompare(pname(b)) : a[sortBy] - b[sortBy]; return sortDesc ? -x : x; });
+  const th = (k, label) => `<th data-s="${k}" aria-sort="${sortBy === k ? (sortDesc ? "descending" : "ascending") : "none"}">${label}${sortBy === k ? (sortDesc ? " ▾" : " ▴") : ""}</th>`;
+  const p = selK && byK[selK] && !byK[selK].gone ? byK[selK] : null;
+  const det = p ? `<div class="det">${icon(p)} <b>${pname(p)}</b><p class="dst st-${p.st}">${stLabel(p)}</p>
+      <p>${T.cMem}: <b>${fmt(p.mb)}</b><br>${T.cCpu}: <b class="ltr">${p.cpu.toFixed(1)}%</b><br>${T.cGpu}: <b class="ltr">${p.gpu.toFixed(1)}%</b></p>
+      <p class="why">${p.st === "sug" ? T.whyH + " " + T.why[p.why] : p.st === "use" ? T.detUse : p.st === "prot" ? T.detProt : T.detBg}</p>
+      <button class="btn small-btn" id="pend"${p.st === "prot" ? " disabled" : ""}>${T.endTask}</button></div>`
+    : `<div class="det muted">${T.pick}</div>`;
+  return `<div class="ptop"><input class="search" id="q" type="search" placeholder="${T.search}" value="${esc(query)}" aria-label="${T.search}"><span class="muted">${T.nProg(rows.length)}</span></div>
+    <div class="split"><div class="tw"><table class="pt"><thead><tr>${th("n", T.cName)}${th("mb", T.cMem)}${th("cpu", T.cCpu)}${th("gpu", T.cGpu)}<th>${T.cStatus}</th></tr></thead><tbody>
+    ${rows.map(r => `<tr data-k="${r.k}" tabindex="0"${r.k === selK ? ' class="sel"' : ""}><td>${icon(r)} ${pname(r)}</td><td>${fmt(r.mb)}</td><td class="ltr">${r.cpu.toFixed(1)}%</td><td class="ltr">${r.gpu.toFixed(1)}%</td><td class="st-${r.st}">${stLabel(r)}</td></tr>`).join("")}
+    </tbody></table></div>${det}</div>`;
+}
+function wireProc() {
+  const q = other.querySelector("#q");
+  q.oninput = () => { query = q.value; const pos = q.selectionStart; showPage(1, false); const n = other.querySelector("#q"); n.focus(); n.setSelectionRange(pos, pos); };
+  other.querySelectorAll("th[data-s]").forEach(h => h.onclick = () => {
+    const s = h.dataset.s; sortDesc = sortBy === s ? !sortDesc : s !== "n"; sortBy = s; showPage(1, false); });
+  other.querySelectorAll("tr[data-k]").forEach(r => {
+    r.onclick = () => { selK = r.dataset.k; showPage(1, false); };
+    r.onkeydown = e => { if (e.key === "Enter") r.onclick(); };
+  });
+  const b = other.querySelector("#pend");
+  if (b) b.onclick = () => { endProgs([byK[selK]]); selK = null; render(); };
+}
+function startPage() {
+  return `<h3>${T.stH}</h3><p class="muted">${T.stP}</p><table class="pt"><thead><tr><th>${T.cStatus}</th><th>${T.cName}</th><th>${T.cPub}</th></tr></thead><tbody>
+    ${startup.map((s, i) => `<tr><td><button class="sw" role="switch" aria-checked="${s.on}" data-n="${i}" aria-label="${pname(byK[s.k])}"></button> <span class="swl">${s.on ? T.on : T.off}</span></td>
+      <td>${icon(byK[s.k])} ${pname(byK[s.k])}</td><td class="muted">${s.pub}</td></tr>`).join("")}</tbody></table>`;
+}
+function boostPage() {
+  const ks = profiles[profSel], run = ks.map(k => byK[k]).filter(p => !p.gone), mb = run.reduce((a, p) => a + p.mb, 0);
+  return `<h3>${T.bH}</h3><p class="muted">${T.bP}</p><div class="profs">
+    ${T.prof.map(([n], i) => `<button class="prof${i === profSel ? " on" : ""}" data-p="${i}">${n}</button>`).join("")}</div>
+    <div class="det"><b>${T.prof[profSel][0]}</b><p class="muted">${T.prof[profSel][1]}</p>
+    <ul class="plist">${ks.map(k => { const p = byK[k]; return `<li>${icon(p)} ${pname(p)} <span class="muted">· ${p.gone ? T.notRunning : T.running(fmt(p.mb))}</span></li>`; }).join("")}</ul>
+    <p>${run.length ? T.boostInfo(run.length, ks.length, fmt(mb)) : T.boostNone}</p>
+    <button class="btn primary small-btn" id="boost"${run.length ? "" : " disabled"}>${T.boostNow}</button></div>`;
+}
+function actPage() {
+  const t = ts => new Date(ts).toLocaleTimeString(lang === "ar" ? "ar-u-nu-latn" : lang, { hour: "2-digit", minute: "2-digit" });
+  if (!log.length) return `<h3>${T.aH}</h3><p class="muted">${T.aP}</p><p class="det muted">${T.aEmpty}</p>`;
+  return `<h3>${T.aH}</h3><p class="muted">${T.aP}</p><table class="pt"><thead><tr><th>${T.cWhen}</th><th>${T.cWhat}</th><th>${T.cProg}</th><th></th></tr></thead><tbody>
+    ${log.map((e, i) => `<tr><td>${t(e.ts)}</td><td>${e.kind === "end" ? T.kEnd(fmt(e.mb)) : e.kind === "off" ? T.kOff : T.kOn}</td><td>${pname(byK[e.k])}</td>
+      <td>${e.kind === "end" ? "" : e.undone ? `<span class="muted">${T.undone}</span>` : `<button class="btn small-btn" data-u="${i}">${T.undo}</button>`}</td></tr>`).join("")}</tbody></table>`;
+}
+function setPage() {
+  return `<h3>${T.sH}</h3><div class="det"><label>${T.sLang} <select id="slang">${Object.keys(L).map(l => `<option value="${l}"${l === lang ? " selected" : ""}>${{ en: "English", fr: "Français", ar: "العربية" }[l]}</option>`).join("")}</select></label></div>
+    <div class="det"><b>${T.sAlerts}</b><p><label><input type="checkbox" id="snot"${demoSet.notify ? " checked" : ""}> ${T.sNotify}</label></p>
+    <p><label>${T.sThr} <input type="range" id="sthr" min="50" max="95" value="${demoSet.thr}"> <b class="ltr" id="sthrv">${demoSet.thr}%</b></label></p>
+    <p><label>${T.sFor} <input type="number" id="ssec" min="10" max="600" value="${demoSet.sec}" class="num"> ${T.sSec}</label></p></div><p class="muted">${T.sNote}</p>`;
+}
+const demoSet = { notify: true, thr: 85, sec: 60 };
+other.addEventListener("click", e => {
+  const sw = e.target.closest(".sw");
+  if (sw) { const s = startup[sw.dataset.n]; s.on = !s.on; log.unshift({ ts: Date.now(), kind: s.on ? "on" : "off", k: s.k, s }); showPage(2, false); return; }
+  const pb = e.target.closest(".prof");
+  if (pb) { profSel = +pb.dataset.p; showPage(3, false); return; }
+  if (e.target.id === "boost") { endProgs(profiles[profSel].map(k => byK[k]).filter(p => !p.gone)); render(); return; }
+  const u = e.target.closest("[data-u]");
+  if (u) { const en = log[u.dataset.u]; en.s.on = en.kind === "off"; en.undone = true; showPage(4, false); }
+});
+other.addEventListener("input", e => {
+  if (e.target.id === "sthr") { demoSet.thr = +e.target.value; other.querySelector("#sthrv").textContent = demoSet.thr + "%"; }
+  if (e.target.id === "snot") demoSet.notify = e.target.checked;
+  if (e.target.id === "ssec") demoSet.sec = +e.target.value;
+});
+other.addEventListener("change", e => { if (e.target.id === "slang") setLang(e.target.value); });
 // 3D-looking memory ring, same style as the app
 const ring = document.getElementById("ring"), rc = ring.getContext("2d");
 function drawRing(v) {
