@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Booster: see what slows your PC and end it safely</title>
+<meta name="description" content="Free Windows app that shows which programs use your memory, CPU and graphics card, explains why, and ends the ones you aren't using after you confirm.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#141414; --surface:#202020; --card:#2b2b2b; --stroke:#363636; --text:#fff; --text2:#c5c5c5; --text3:#9a9a9a;
+          --accent:#60cdff; --cpu:#60cdff; --ram:#b38cff; --gpu:#6ccb5f; --amber:#fce100; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  header { padding:72px 0 40px; background:radial-gradient(900px 400px at 70% -10%, #60cdff22, transparent); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; color:var(--text2); }
+  .brand img { width:28px; height:28px; }
+  h1 { font:600 clamp(34px,5vw,52px)/1.1 "Segoe UI Variable Display","Segoe UI",sans-serif; margin:22px 0 14px; letter-spacing:-.5px; }
+  h1 span { background:linear-gradient(90deg,var(--accent),var(--ram)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { font-size:19px; color:var(--text2); max-width:680px; }
+  .buttons { display:flex; flex-wrap:wrap; gap:12px; margin:28px 0 10px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:6px; text-decoration:none; font-weight:600;
+         border:1px solid var(--stroke); color:var(--text); background:var(--card); transition:transform .15s, background .15s; }
+  .btn:hover { transform:translateY(-2px); background:#333; }
+  .btn.primary { background:linear-gradient(#7fd8ff,var(--accent)); color:#001b29; border-color:#4bb8ea; }
+  .small { color:var(--text3); font-size:14px; }
+  section { padding:48px 0; }
+  h2 { font:600 28px "Segoe UI Variable Display","Segoe UI",sans-serif; margin:0 0 8px; }
+  /* demo window */
+  .win { background:var(--surface); border:1px solid var(--stroke); border-radius:10px; overflow:hidden;
+         box-shadow:0 30px 80px #000a, 0 0 0 1px #ffffff08 inset; transform:perspective(1600px) rotateX(4deg); transition:transform .5s; }
+  .win:hover { transform:perspective(1600px) rotateX(0); }
+  .titlebar { height:34px; display:flex; align-items:center; gap:8px; padding:0 14px; color:var(--text2); font-size:13px; background:#1b1b1b; }
+  .titlebar .dots { margin-left:auto; letter-spacing:14px; color:var(--text3); }
+  .app { display:grid; grid-template-columns:180px 1fr; min-height:420px; }
+  nav { background:#1c1c1c; padding:12px 8px; }
+  nav div { padding:9px 12px; border-radius:5px; color:var(--text2); font-size:14px; }
+  nav div.on { background:linear-gradient(90deg,#60cdff24,#2d2d2d); color:#fff; font-weight:600; }
+  .content { padding:18px 22px; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .tile { background:var(--card); border-radius:7px; padding:10px 12px; border:1px solid #2f2f2f; transition:transform .2s, box-shadow .2s; }
+  .tile:hover { transform:translateY(-2px); box-shadow:0 8px 18px #0008; }
+  .tile b { display:block; font-size:22px; }
+  .tile small { color:var(--text2); }
+  .tile canvas { width:100%; height:30px; display:block; }
+  .hero { margin:14px 0; display:flex; gap:18px; align-items:center; padding:14px 18px; border-radius:9px;
+          background:linear-gradient(135deg,#2f3a40,#262626); border:1px solid #3a4a52; }
+  .hero h3 { margin:0; font-size:19px; }
+  .hero p { margin:2px 0 0; color:var(--text2); font-size:14px; }
+  .hero .btn { margin-left:auto; padding:9px 14px; font-size:14px; }
+  .hero .btn:disabled { opacity:.5; transform:none; cursor:default; }
+  button.btn { cursor:pointer; font:inherit; font-weight:600; }
+  .row { display:flex; align-items:center; gap:12px; padding:10px 12px; background:var(--card); border-radius:6px; margin-top:5px;
+         transition:opacity .35s, transform .35s; }
+  .row.gone { opacity:0; transform:translateX(40px); }
+  .row input { width:16px; height:16px; accent-color:var(--accent); }
+  .row .ic { width:26px; height:26px; border-radius:6px; display:grid; place-items:center; font-weight:700; font-size:13px; }
+  .row .why { color:var(--text2); font-size:13px; }
+  .row .mb { margin-left:auto; font-weight:600; }
+  .note { margin-top:12px; color:var(--text3); font-size:13px; }
+  .toast { margin-top:10px; padding:9px 12px; border-radius:6px; background:#393d1b; color:#dff0b8; font-size:14px; display:none; }
+  /* features */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:22px; }
+  .f { background:var(--surface); border:1px solid var(--stroke); border-radius:9px; padding:18px; transition:transform .2s; }
+  .f:hover { transform:translateY(-3px); }
+  .f h3 { margin:0 0 6px; font-size:17px; }
+  .f p { margin:0; color:var(--text2); font-size:15px; }
+  ol li { margin:6px 0; color:var(--text2); }
+  footer { padding:30px 0 50px; color:var(--text3); font-size:14px; border-top:1px solid #262626; }
+  @media (max-width:760px) { .app { grid-template-columns:1fr; } nav { display:none; } .tiles { grid-template-columns:1fr 1fr 1fr; } .win { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } .win { transform:none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><img src="icon.png" alt="">PC Booster</div>
+    <h1>See what's slowing your PC,<br><span>and end it safely.</span></h1>
+    <p class="lead">A free Windows app that shows which programs use your memory, CPU and graphics card, explains why in plain words, and ends the ones you aren't using, but only after you confirm.</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/chakibabderrezag2/pc-booster/releases/latest/download/PCBooster.exe">⬇ Download for Windows (.exe)</a>
+      <a class="btn" href="#demo">▶ Try the demo</a>
+      <a class="btn" href="https://github.com/chakibabderrezag2/pc-booster">Source code on GitHub</a>
+    </div>
+    <p class="small">Windows 10 and 11 · Free and open source (MIT) · English, Français, العربية · No account, no internet connection</p>
+  </div>
+</header>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>Try it here</h2>
+    <p class="small">An interactive demo with sample data. Tick programs, then click <b>End selected</b>. The real app does this with the programs running on your PC.</p>
+    <div class="win" style="margin-top:20px">
+      <div class="titlebar"><img src="icon.png" width="16" alt=""> PC Booster <span class="dots">– ▢ ✕</span></div>
+      <div class="app">
+        <nav><div class="on">Home</div><div>Processes</div><div>Startup apps</div><div>Boost</div><div>Activity</div><div>Settings</div></nav>
+        <div class="content">
+          <div class="tiles">
+            <div class="tile"><small>CPU</small><b id="cpu">18%</b><canvas id="gc"></canvas></div>
+            <div class="tile"><small>Memory</small><b id="ram">88%</b><canvas id="gr"></canvas></div>
+            <div class="tile"><small>GPU</small><b id="gpu">12%</b><canvas id="gg"></canvas></div>
+          </div>
+          <div class="hero">
+            <canvas id="ring" width="180" height="180" style="width:90px;height:90px"></canvas>
+            <div><h3 id="head">You can free about 2.3 GB of memory</h3><p id="sub">4 programs are running in the background or haven't been used for a while.</p></div>
+            <button class="btn primary" id="end">End selected</button>
+          </div>
+          <div id="list"></div>
+          <div class="toast" id="toast"></div>
+          <p class="note">Nothing ends until you click. Windows and security programs are protected.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="f"><h3>What's using your PC most, and why</h3><p>The top program for memory, CPU and graphics, explained in plain words, with what you can do about it.</p></div>
+      <div class="f"><h3>Smart suggestions</h3><p>Finds programs running in the background or unused for a while (chat apps, launchers, cloud sync) and shows how much each one holds.</p></div>
+      <div class="f"><h3>Safe by design</h3><p>Nothing ends without your click. Programs are asked to close first, so you can save your work. Windows and security software are always protected.</p></div>
+      <div class="f"><h3>Boost profiles</h3><p>One click before gaming, video editing, programming, streaming or studying ends the programs that get in the way.</p></div>
+      <div class="f"><h3>Startup apps</h3><p>Choose which programs start with Windows, with the same switch as Task Manager. Every change can be undone on the Activity page.</p></div>
+      <div class="f"><h3>Private</h3><p>No network connections, no data collection, no account. <a href="https://github.com/chakibabderrezag2/pc-booster/blob/main/PRIVACY.md">Privacy policy</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Install</h2>
+    <ol>
+      <li>Download <a href="https://github.com/chakibabderrezag2/pc-booster/releases/latest/download/PCBooster.exe">PCBooster.exe</a>. It's a single file with nothing to install.</li>
+      <li>Double-click it. If Windows SmartScreen says "Windows protected your PC", click <b>More info</b> then <b>Run anyway</b>. The app isn't code-signed yet (signing has been requested).</li>
+      <li>If <b>Smart App Control</b> is on, Windows blocks unsigned apps. Wait for the signed version, or run it from the source code (see the <a href="https://github.com/chakibabderrezag2/pc-booster#readme">README</a>).</li>
+    </ol>
+    <p class="small">Every release is built by GitHub Actions from the public code and checked with tests, Bandit, pip-audit and CodeQL. <a href="https://github.com/chakibabderrezag2/pc-booster/releases">All releases</a></p>
+  </div>
+</section>
+
+<footer><div class="wrap">PC Booster · MIT License · <a href="https://github.com/chakibabderrezag2/pc-booster">github.com/chakibabderrezag2/pc-booster</a></div></footer>
+
+<script>
+const progs = [
+  { n:"Discord", c:"#5865f2", t:"D", mb:610, why:"Chat app that uses RAM even when minimized · Runs in the background" },
+  { n:"Steam", c:"#1b2838", t:"S", mb:840, why:"Game launcher, not needed unless you play its games" },
+  { n:"OneDrive", c:"#0f6cbd", t:"O", mb:150, why:"Cloud sync that keeps running in the background" },
+  { n:"Spotify", c:"#1db954", t:"♪", mb:720, why:"Music app still loaded in the background · Not used for 2 h" },
+];
+const TOTAL = 8192;
+let used = 7210, shown = used;
+const list = document.getElementById("list");
+const fmt = mb => mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : mb + " MB";
+function render() {
+  list.innerHTML = "";
+  progs.forEach((p, i) => {
+    const r = document.createElement("label"); r.className = "row"; r.id = "r" + i;
+    r.innerHTML = `<input type="checkbox" checked><span class="ic" style="background:${p.c}">${p.t}</span>
+      <span><b>${p.n}</b><br><span class="why">${p.why}</span></span><span class="mb">${fmt(p.mb)}</span>`;
+    r.querySelector("input").onchange = header;
+    list.appendChild(r);
+  });
+  header();
+}
+function selected() { return progs.map((p, i) => [p, document.querySelector(`#r${i} input`)]).filter(([p, b]) => b && b.checked && !p.gone); }
+function header() {
+  const left = progs.filter(p => !p.gone), sel = selected(), mb = sel.reduce((a, [p]) => a + p.mb, 0);
+  const all = left.reduce((a, p) => a + p.mb, 0);
+  document.getElementById("head").textContent = left.length ? `You can free about ${fmt(all)} of memory` : "Your PC is in good shape";
+  document.getElementById("sub").textContent = left.length ? `${left.length} programs are running in the background or haven't been used for a while.` : "Nothing worth ending right now.";
+  const b = document.getElementById("end"); b.disabled = !sel.length;
+  b.textContent = sel.length ? `End selected (${sel.length}) · ${fmt(mb)}` : "End selected";
+}
+document.getElementById("end").onclick = () => {
+  const sel = selected(); let freed = 0;
+  sel.forEach(([p]) => { p.gone = true; freed += p.mb; document.getElementById("r" + progs.indexOf(p)).classList.add("gone"); });
+  setTimeout(() => { sel.forEach(([p]) => document.getElementById("r" + progs.indexOf(p)).remove()); header(); }, 380);
+  used -= freed;
+  const t = document.getElementById("toast"); t.style.display = "block";
+  t.textContent = `✓ Ended ${sel.length} program${sel.length > 1 ? "s" : ""} and freed about ${fmt(freed)} of memory.`;
+};
+// 3D-looking memory ring, same style as the app
+const ring = document.getElementById("ring"), rc = ring.getContext("2d");
+function drawRing(v) {
+  const s = 180, c = s / 2, R = 66, w = 22; rc.clearRect(0, 0, s, s);
+  const sh = rc.createRadialGradient(c, c + 10, R - 10, c, c + 10, R + 24); sh.addColorStop(0, "#0008"); sh.addColorStop(1, "#0000");
+  rc.fillStyle = sh; rc.beginPath(); rc.arc(c, c + 10, R + 24, 0, 7); rc.fill();
+  const tr = rc.createLinearGradient(0, c - R, 0, c + R); tr.addColorStop(0, "#151515"); tr.addColorStop(1, "#3a3a3a");
+  rc.lineWidth = w; rc.strokeStyle = tr; rc.beginPath(); rc.arc(c, c, R, 0, 7); rc.stroke();
+  const col = v < 70 ? "#6ccb5f" : v < 85 ? "#fce100" : "#ff99a4";
+  const g = rc.createConicGradient ? rc.createConicGradient(-Math.PI / 2, c, c) : null;
+  if (g) { g.addColorStop(0, "#ffffff"); g.addColorStop(0.08, col); g.addColorStop(1, col); }
+  rc.strokeStyle = g || col; rc.lineCap = "round"; rc.beginPath(); rc.arc(c, c, R, -Math.PI / 2, -Math.PI / 2 + v / 100 * 2 * Math.PI); rc.stroke();
+  rc.lineWidth = 6; rc.strokeStyle = "#ffffff3a"; rc.beginPath(); rc.arc(c, c, R + 5, Math.PI * 1.15, Math.PI * 1.85); rc.stroke();
+  rc.fillStyle = "#fff"; rc.font = "600 38px Segoe UI, sans-serif"; rc.textAlign = "center"; rc.fillText(Math.round(v) + "%", c, c + 8);
+  rc.fillStyle = "#c5c5c5"; rc.font = "19px Segoe UI, sans-serif"; rc.fillText("Memory", c, c + 34);
+}
+// live graphs (sample data)
+const hist = { gc: [], gr: [], gg: [] }, colors = { gc: "#60cdff", gr: "#b38cff", gg: "#6ccb5f" };
+function graph(id, v) {
+  const cv = document.getElementById(id), x = cv.getContext("2d"), W = cv.width = cv.clientWidth * 2, H = cv.height = 60;
+  const h = hist[id]; h.push(v); if (h.length > 40) h.shift(); while (h.length < 40) h.unshift(v);
+  x.beginPath(); x.moveTo(0, H); h.forEach((y, i) => x.lineTo(i / 39 * W, H - y / 100 * H)); x.lineTo(W, H);
+  x.fillStyle = colors[id] + "33"; x.fill();
+  x.beginPath(); h.forEach((y, i) => x.lineTo(i / 39 * W, H - y / 100 * H)); x.strokeStyle = colors[id]; x.lineWidth = 2.5; x.stroke();
+}
+function tick() {
+  const ram = used / TOTAL * 100, cpu = 10 + Math.random() * 14, gpu = 6 + Math.random() * 10;
+  document.getElementById("cpu").textContent = cpu.toFixed(0) + "%";
+  document.getElementById("ram").textContent = ram.toFixed(0) + "%";
+  document.getElementById("gpu").textContent = gpu.toFixed(0) + "%";
+  graph("gc", cpu); graph("gr", ram); graph("gg", gpu);
+}
+function animate() { shown += (used / TOTAL * 100 - shown) * 0.08; drawRing(shown); requestAnimationFrame(animate); }
+shown = used / TOTAL * 100; render(); tick(); setInterval(tick, 1500); animate();
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # PC Booster
 
+**Website and live demo: https://chakibabderrezag2.github.io/pc-booster/**
+
 A Windows 10/11 app that shows everything running on your PC, tells you which programs you're probably not using (and why), and stops them with one click to free RAM, CPU and GPU.
 
 ## Download
