@@ -1,37 +1,85 @@
-"""Store screenshots: python store/screenshots.py OUTDIR  (run on a clean machine: no personal paths)."""
+"""Store screenshots: python store/screenshots.py OUTDIR [en|fr|ar]
+
+Run on a clean machine only (the GitHub runner in msix-test.yml), so no personal user name or paths show up.
+Takes Home, Processes (with the details pane), Boost, Activity and Settings at 1600x1000.
+Notepad is started and then ended through the app's own End task flow, so the Activity page has a real entry.
+"""
 import os
+import shutil
+import subprocess  # nosec B404 - starts Notepad on the CI machine only
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["PCBOOSTER_HOME"] = tempfile.mkdtemp()
-from PySide6.QtCore import QTimer  # noqa: E402
+from PySide6.QtCore import QLibraryInfo, Qt, QTimer, QTranslator  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from pcbooster import i18n  # noqa: E402
+
+out = Path(sys.argv[1])
+lang = sys.argv[2] if len(sys.argv) > 2 else "en"
+out.mkdir(parents=True, exist_ok=True)
+
+app = QApplication(sys.argv)
+i18n.init(lang)
+if lang != "en":
+    qt_tr = QTranslator(app)
+    if qt_tr.load(f"qtbase_{lang}", QLibraryInfo.path(QLibraryInfo.TranslationsPath)):
+        app.installTranslator(qt_tr)
+if i18n.is_rtl():
+    app.setLayoutDirection(Qt.RightToLeft)
 
 from pcbooster.core.config import Config  # noqa: E402
 from pcbooster.ui import theme  # noqa: E402
 from pcbooster.ui.main_window import MainWindow  # noqa: E402
 
-out = Path(sys.argv[1])
-out.mkdir(parents=True, exist_ok=True)
-app = QApplication(sys.argv)
+config = Config()
+config.settings.language = lang
+config.settings.alerts_enabled = False
 app.setStyleSheet(theme.stylesheet())
-w = MainWindow(Config())
-w.config.settings.alerts_enabled = False
+w = MainWindow(config)
 w.resize(1600, 1000)
 w.show()
-pages = [(0, "1-home"), (1, "2-processes"), (3, "3-boost"), (4, "4-activity"), (5, "5-settings")]
+
+# Only on CI: on a real PC this would also close the user's own Notepad windows.
+notepad = shutil.which("notepad.exe") if os.environ.get("CI") else None
+if notepad:
+    subprocess.Popen([notepad])  # nosec B603 - fixed system program
+
+
+def end_notepad():
+    """End Notepad the same way the user would (polite close), so Activity shows a real entry."""
+    if not notepad:
+        return
+    snap = w.snap
+    groups = [g for g in (snap.groups if snap else []) if g.key.lower() == "notepad.exe" and g.stoppable_pids]
+    if groups:
+        w._run_stop(groups, force=False)
+
+
+def select_first_process():
+    t = w.processes.table
+    if t.model().rowCount():
+        t.selectRow(0)
+
+
+pages = [(0, "1-home", None), (1, "2-processes", select_first_process), (3, "3-boost", None),
+         (4, "4-activity", None), (5, "5-settings", None)]
 
 
 def shoot(i=0):
     if i < len(pages):
-        idx, name = pages[i]
+        idx, name, prep = pages[i]
         w.nav_buttons[idx].click()
-        QTimer.singleShot(1500, lambda: (w.grab().save(str(out / f"{name}.png")), shoot(i + 1)))
+        if prep:
+            QTimer.singleShot(600, prep)
+        QTimer.singleShot(1800, lambda: (w.grab().save(str(out / f"{name}.png")), shoot(i + 1)))
     else:
         w.quit()
 
 
-QTimer.singleShot(6000, shoot)
+QTimer.singleShot(5000, end_notepad)
+QTimer.singleShot(12000, shoot)
 app.exec()

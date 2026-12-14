@@ -25,7 +25,9 @@ jobs:
       - name: Store screenshots (from source, clean machine)
         run: |
           pip install -r requirements.txt
-          python store/screenshots.py shots
+          python store/screenshots.py shots/en en
+          python store/screenshots.py shots/fr fr
+          python store/screenshots.py shots/ar ar
 
       - name: Download, sign with a test certificate, install
         shell: pwsh
