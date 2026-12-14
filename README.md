@@ -6,6 +6,8 @@ A Windows 10/11 app that shows everything running on your PC, tells you which pr
 
 Get **PCBooster.exe** from the [latest release](https://github.com/chakibabderrezag2/pc-booster/releases/latest). It's one file and needs no install. Windows may show a SmartScreen warning because the file is not code-signed; click *More info → Run anyway*.
 
+> **"An Application Control policy has blocked this file"?** That is Windows 11 **Smart App Control**, which blocks every program without a code-signing certificate. The .exe is not signed yet, so on PCs with Smart App Control on, use the source version below (`run.bat`). Python itself is signed, so it runs.
+
 ## Start from source
 
 From the source code, double-click **`run.bat`**. The first time, it creates a Python environment in `%USERPROFILE%\.venvs\pcbooster` and installs the packages it needs, which takes about a minute. Python 3.10 or newer must be installed.

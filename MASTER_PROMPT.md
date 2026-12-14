@@ -91,7 +91,8 @@ Dark gamer style: background `#0f1117`, cards `#181b24`, accent electric cyan `#
 - [x] M6: Boost profiles
 - [x] M7: tray icon, high-RAM alerts, Settings page
 - [x] M8: polish, tests, README, run.bat
-- [ ] M9: PyInstaller .exe, security scans (Bandit, pip-audit, Defender), publish to GitHub, performance test of the released .exe
+- [x] M9: PyInstaller .exe, security scans (Bandit, pip-audit, Defender), publish to GitHub (v1.0.0), performance test of the published code
+- [ ] M10: code-sign PCBooster.exe (blocked by Smart App Control while unsigned)
 
 ## Definition of done
 - `run.bat` opens the app; the gauges match Task Manager within a few %.
