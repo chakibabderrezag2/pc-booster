@@ -1,6 +1,8 @@
 """Main window: header gauges, sidebar navigation, pages, tray icon, alerts and the stop flow."""
 from __future__ import annotations
 
+from ..i18n import ltr, tr
+
 import ctypes
 import os
 import sys
@@ -43,18 +45,18 @@ def launch_target(*args: str) -> tuple[str, str]:
 
 
 class ConfirmStopDialog(QDialog):
-    def __init__(self, groups, parent=None, heading="End these programs?"):
+    def __init__(self, groups, parent=None, heading=None):
         super().__init__(parent)
         self.setWindowTitle("PC Booster")
         self.setMinimumWidth(480)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 22, 24, 18)
         lay.setSpacing(12)
-        h = QLabel(heading)
+        h = QLabel(heading or tr("End these programs?"))
         h.setStyleSheet("font-size: 14pt; font-weight: 600;")
         lay.addWidget(h)
         total = sum(g.stoppable_ram for g in groups)
-        lay.addWidget(secondary(f"This frees about {fmt_bytes(total)} of memory. You can open them again any time."))
+        lay.addWidget(secondary(tr("This frees about {size} of memory. You can open them again any time.", size=fmt_bytes(total))))
         lst = QListWidget()
         lst.setIconSize(QSize(18, 18))
         for g in groups:
@@ -62,14 +64,14 @@ class ConfirmStopDialog(QDialog):
         lst.setMaximumHeight(min(300, 24 + 38 * len(groups)))
         lay.addWidget(lst)
         if any(g.has_window for g in groups):
-            lay.addWidget(muted("Open windows are asked to close first. If a program asks to save your work, it stays "
-                                "open and PC Booster tells you."))
+            lay.addWidget(muted(tr("Open windows are asked to close first. If a program asks to save your work, it "
+                                   "stays open and PC Booster tells you.")))
         row = QHBoxLayout()
         row.addStretch()
-        ok = QPushButton("End task" if len(groups) == 1 else f"End {len(groups)} tasks")
+        ok = QPushButton(tr("End task") if len(groups) == 1 else tr("End tasks ({n})", n=len(groups)))
         ok.setObjectName("accent")
         ok.setDefault(True)
-        cancel = QPushButton("Cancel")
+        cancel = QPushButton(tr("Cancel"))
         for b in (ok, cancel):
             b.setMinimumWidth(110)
             row.addWidget(b)
@@ -131,8 +133,8 @@ class MainWindow(QMainWindow):
         sl.addSpacing(16)
         self.nav = QButtonGroup(self)
         self.stack = QStackedWidget()
-        items = [(theme.G.HOME, "Home"), (theme.G.APPS, "Processes"), (theme.G.POWER, "Startup apps"),
-                 (theme.G.ROCKET, "Boost"), ("\ue81c", "Activity"), (theme.G.SETTINGS, "Settings")]
+        items = [(theme.G.HOME, tr("Home")), (theme.G.APPS, tr("Processes")), (theme.G.POWER, tr("Startup apps")),
+                 (theme.G.ROCKET, tr("Boost")), ("\ue81c", tr("Activity")), (theme.G.SETTINGS, tr("Settings"))]
         self.nav_buttons = []
         for i, (g, n) in enumerate(items):
             b = QPushButton(f"   {n}")
@@ -145,7 +147,7 @@ class MainWindow(QMainWindow):
             self.nav_buttons.append(b)
             sl.addWidget(b)
         sl.addStretch()
-        self.admin_lbl = muted("Administrator" if winapi.is_admin() else "Standard user", wrap=False)
+        self.admin_lbl = muted(tr("Administrator") if winapi.is_admin() else tr("Standard user"), wrap=False)
         self.admin_lbl.setContentsMargins(10, 0, 0, 0)
         sl.addWidget(self.admin_lbl)
         outer.addWidget(side)
@@ -161,9 +163,9 @@ class MainWindow(QMainWindow):
         hl = QHBoxLayout(header)
         hl.setContentsMargins(36, 22, 36, 0)
         hl.setSpacing(10)
-        self.t_cpu = MetricTile("CPU", theme.CPU_COLOR)
-        self.t_ram = MetricTile("Memory", theme.RAM_COLOR)
-        self.t_gpu = MetricTile("GPU", theme.GPU_COLOR)
+        self.t_cpu = MetricTile(tr("CPU"), theme.CPU_COLOR)
+        self.t_ram = MetricTile(tr("Memory"), theme.RAM_COLOR)
+        self.t_gpu = MetricTile(tr("GPU"), theme.GPU_COLOR)
         for tile in (self.t_cpu, self.t_ram, self.t_gpu):
             hl.addWidget(tile)
         col.addWidget(header)
@@ -212,13 +214,14 @@ class MainWindow(QMainWindow):
         self.settings.changed.connect(lambda: self.collector.refresh_now.emit())
         self.settings.autostart_changed.connect(self.set_autostart)
         self.settings.test_alert.connect(lambda: self.send_alert(test=True))
+        self.settings.language_changed.connect(self.ask_restart_for_language)
 
         self._make_tray()
 
         # data
         self.collector = CollectorThread(config)
         self.collector.worker.snapshot.connect(self.on_snapshot)
-        self.collector.worker.failed.connect(lambda tb: self.statusBar().showMessage("Refresh error: "
+        self.collector.worker.failed.connect(lambda tb: self.statusBar().showMessage(tr("Refresh error:") + " "
                                                                                      + tb.strip().splitlines()[-1]))
         self.settings.interval_changed.connect(lambda _s: self.collector.interval.emit(self._interval()))
         self.collector.start()
@@ -235,9 +238,9 @@ class MainWindow(QMainWindow):
         self.tray = QSystemTrayIcon(theme.app_icon(), self)
         self.tray.setToolTip("PC Booster")
         m = QMenu()
-        m.addAction("Open PC Booster", self.show_page_dashboard)
-        self.tray_sugg = m.addAction("No suggestions yet", self.show_page_dashboard)
-        self.tray_profiles = m.addMenu("Apply Boost profile")
+        m.addAction(tr("Open PC Booster"), self.show_page_dashboard)
+        self.tray_sugg = m.addAction(tr("No suggestions yet"), self.show_page_dashboard)
+        self.tray_profiles = m.addMenu(tr("Apply Boost profile"))
         self.tray_profiles.aboutToShow.connect(self._fill_tray_profiles)
         m.addSeparator()
         m.addAction("Quit", self.quit)
@@ -250,9 +253,9 @@ class MainWindow(QMainWindow):
     def _fill_tray_profiles(self):
         self.tray_profiles.clear()
         for n in sorted(self.config.profiles):
-            self.tray_profiles.addAction(n, lambda n=n: (self.show_window(), self.apply_profile(n)))
+            self.tray_profiles.addAction(tr(n), lambda n=n: (self.show_window(), self.apply_profile(n)))
         if not self.config.profiles:
-            a = self.tray_profiles.addAction("(no profiles)")
+            a = self.tray_profiles.addAction(tr("(no profiles)"))
             a.setEnabled(False)
 
     def show_window(self):
@@ -268,22 +271,23 @@ class MainWindow(QMainWindow):
     def on_snapshot(self, snap):
         self.snap = snap
         gb = 1024 ** 3
-        self.t_cpu.set(snap.cpu_percent, f"{psutil.cpu_count()} logical processors")
-        self.t_ram.set(snap.ram_percent, f"{snap.ram_used / gb:.1f} of {snap.ram_total / gb:.1f} GB")
-        self.t_gpu.set(snap.gpu_percent, f"{fmt_bytes(snap.gpu_mem_used)} dedicated" if snap.gpu_available
-                       else "Not available", na=not snap.gpu_available)
+        self.t_cpu.set(snap.cpu_percent, tr("{n} logical processors", n=psutil.cpu_count()))
+        self.t_ram.set(snap.ram_percent, tr("{used} of {total} GB", used=f"{snap.ram_used / gb:.1f}", total=f"{snap.ram_total / gb:.1f}"))
+        self.t_gpu.set(snap.gpu_percent, tr("{size} dedicated", size=fmt_bytes(snap.gpu_mem_used)) if snap.gpu_available
+                       else tr("Not available"), na=not snap.gpu_available)
         n = len(snap.suggestions)
         free = sum(g.stoppable_ram for g in snap.suggestions)
         self.tray.setToolTip(f"PC Booster · RAM {snap.ram_percent:.0f}% · CPU {snap.cpu_percent:.0f}%"
-                             + (f" · {n} suggestion{'s' if n != 1 else ''}" if n else ""))
-        self.tray_sugg.setText(f"{n} suggestion{'s' if n != 1 else ''} (~{fmt_bytes(free)})" if n
-                               else "No suggestions right now")
+                             + (" · " + tr("Suggestions: {n}", n=n) if n else ""))
+        self.tray_sugg.setText(tr("Suggestions: {n} (~{size})", n=n, size=fmt_bytes(free)) if n
+                               else tr("No suggestions right now"))
         self.dashboard.update_snapshot(snap)
         self.processes.update_snapshot(snap)
         self.boost.update_snapshot(snap)
         self.startup.update_running(snap)
         if not self.busy and time.time() >= self._msg_until:
-            self.statusBar().showMessage(f"Updated {time.strftime('%H:%M:%S')} · {len(snap.groups)} programs running")
+            self.statusBar().showMessage(tr("Updated {time} · Programs running: {n}", time=time.strftime('%H:%M:%S'),
+                                             n=len(snap.groups)))
         self._check_alert(snap)
 
     def _check_alert(self, snap):
@@ -303,12 +307,13 @@ class MainWindow(QMainWindow):
         if snap is None:
             return
         top = snap.suggestions[:3]
-        body = f"RAM is at {snap.ram_percent:.0f}%."
+        body = tr("Memory is at {n}%.", n=f"{snap.ram_percent:.0f}")
         if top:
-            body += (f" You can free ~{fmt_bytes(sum(g.stoppable_ram for g in snap.suggestions))} by stopping "
-                     + ", ".join(g.display for g in top) + ("…" if len(snap.suggestions) > 3 else "") + ".")
-        body += " Click to review."
-        self.tray.showMessage("PC Booster" + (" (test)" if test else ""), body, theme.app_icon(), 10000)
+            body += " " + tr("You can free about {size} by ending: {names}.",
+                             size=fmt_bytes(sum(g.stoppable_ram for g in snap.suggestions)),
+                             names=", ".join(g.display for g in top) + ("…" if len(snap.suggestions) > 3 else ""))
+        body += " " + tr("Click to review.")
+        self.tray.showMessage("PC Booster" + (" " + tr("(test)") if test else ""), body, theme.app_icon(), 10000)
 
     # ------------------------------------------------------------------ actions
     def notify(self, msg: str, seconds: int = 6, kind: str = "success"):
@@ -328,7 +333,8 @@ class MainWindow(QMainWindow):
         self.activity_page.reload()
         self.settings.reload_keep()
         name = self.snap.by_key()[key].display if self.snap and key in self.snap.by_key() else key
-        self.notify(f"'{name}' will {'never be suggested' if keep else 'be suggested again'}.", 6)
+        self.notify(tr("'{name}' will never be suggested.", name=name) if keep
+                    else tr("'{name}' will be suggested again.", name=name), 6)
         self.collector.refresh_now.emit()
 
     def _add_to_profile(self, profile: str, key: str):
@@ -342,17 +348,17 @@ class MainWindow(QMainWindow):
         progs = self.config.profiles.get(name, [])
         keys = [p for p in progs if p in by and not by[p].protected and by[p].stoppable_pids]
         if not keys:
-            self.notify(f"None of the programs in '{name}' are running right now.", 6, "info")
+            self.notify(tr("None of the programs in '{name}' are running right now.", name=tr(name)), 6, "info")
             return
-        self.request_stop(keys, heading=f"Boost for {name}: end these programs?")
+        self.request_stop(keys, heading=tr("Boost for {name}: end these programs?", name=tr(name)))
 
-    def request_stop(self, keys: list, heading: str = "End these programs?"):
+    def request_stop(self, keys: list, heading: str | None = None):
         if self.busy or not self.snap:
             return
         by = self.snap.by_key()
         groups = [by[k] for k in keys if k in by and not by[k].protected and by[k].stoppable_pids]
         if not groups:
-            self.notify("These programs are protected or already closed.", 6, "info")
+            self.notify(tr("These programs are protected or already closed."), 6, "info")
             return
         if ConfirmStopDialog(groups, self, heading).exec() != QDialog.Accepted:
             return
@@ -360,7 +366,7 @@ class MainWindow(QMainWindow):
 
     def _run_stop(self, groups, force: bool):
         self.busy = True
-        self.statusBar().showMessage(f"Ending {len(groups)} program{'s' if len(groups) != 1 else ''}…")
+        self.statusBar().showMessage(tr("Ending programs: {n}…", n=len(groups)))
         QApplication.setOverrideCursor(Qt.BusyCursor)
 
         def work():
@@ -372,19 +378,19 @@ class MainWindow(QMainWindow):
         QApplication.restoreOverrideCursor()
         self.busy = False
         if isinstance(result, Exception):
-            QMessageBox.warning(self, "Stop failed", str(result))
+            QMessageBox.warning(self, tr("Stop failed"), str(result))
             return
         groups, results = result
         for g, r in zip(groups, results):
             if r.stopped:
-                self.activity.add("end", r.name, f"freed {fmt_bytes(r.freed)}  ·  {g.exe or g.name}")
+                self.activity.add("end", r.name, tr("freed {size}", size=fmt_bytes(r.freed)) + "  ·  " + ltr(g.exe or g.name))
         self.activity_page.reload()
         freed = sum(r.freed for r in results)
         stopped = [r.name for r in results if r.stopped]
-        msg = f"Ended {len(stopped)} program{'s' if len(stopped) != 1 else ''} and freed about {fmt_bytes(freed)} of memory."
+        msg = tr("Programs ended: {n}. Memory freed: about {size}.", n=len(stopped), size=fmt_bytes(freed))
         denied = [r.name for r in results if r.denied]
         if denied:
-            msg += f" · {', '.join(denied)} needs administrator rights"
+            msg += " · " + tr("Needs administrator rights: {names}", names=", ".join(denied))
         self.notify(msg, 10, "warning" if denied and not stopped else "success")
         if freed:
             self.tray.showMessage("PC Booster", msg, theme.app_icon(), 5000)
@@ -392,9 +398,9 @@ class MainWindow(QMainWindow):
         if open_groups:
             names = ", ".join(g.display for g in open_groups)
             ans = QMessageBox.question(
-                self, "Still open",
-                f"{names} did not close. It may be asking you to save your work.\n\n"
-                "Check its window first. Force stop it anyway? Unsaved work will be lost.",
+                self, tr("Still open"),
+                tr("{names} did not close. It may be asking you to save your work.", names=names) + "\n\n"
+                + tr("Check its window first. Force stop it anyway? Unsaved work will be lost."),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if ans == QMessageBox.Yes:
                 self._run_stop(open_groups, force=True)
@@ -405,14 +411,20 @@ class MainWindow(QMainWindow):
         if getattr(self, "packaged", False):
             ok = packaged.set_startup_task(on)
             if on and not ok:
-                self.notify("Windows didn't allow starting with Windows. Check Settings > Apps > Startup.", 8,
+                self.notify(tr("Windows didn't allow starting with Windows. Check Settings > Apps > Startup."), 8,
                             "warning")
             return
         exe, params = launch_target("--minimized")
         try:
             startup.set_self_startup(on, f'"{exe}" {params}')
         except OSError as ex:
-            QMessageBox.warning(self, "Start with Windows", f"Could not change it: {ex}")
+            QMessageBox.warning(self, tr("Start with Windows"), tr("Could not change it: {error}", error=ex))
+
+    def ask_restart_for_language(self, _code: str):
+        if QMessageBox.question(self, "PC Booster", tr("Restart PC Booster now to change the language?"),
+                                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
+            exe, params = launch_target("--replace")
+            ctypes.windll.shell32.ShellExecuteW(None, "open", exe, params, None, 1)
 
     def restart_as_admin(self):
         exe, params = launch_target("--replace")
@@ -445,8 +457,8 @@ class MainWindow(QMainWindow):
         self.hide()
         if not self._tray_hint_shown:
             self._tray_hint_shown = True
-            self.tray.showMessage("PC Booster is still running",
-                                  "It keeps watching your RAM from the tray. Right-click the tray icon to quit.",
+            self.tray.showMessage(tr("PC Booster is still running"),
+                                  tr("It keeps watching your memory from the tray. Right-click the tray icon to quit."),
                                   theme.app_icon(), 4000)
 
     def quit(self):

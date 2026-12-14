@@ -1,6 +1,8 @@
 """Home: what can be ended right now, why, and how much it frees. Rows can be ticked and ended together."""
 from __future__ import annotations
 
+from ..i18n import ltr, tr
+
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout,
                                QWidget)
@@ -29,7 +31,7 @@ class SuggestionRow(QFrame):
         self.check = QCheckBox()
         self.check.setObjectName("select")
         self.check.setChecked(True)
-        self.check.setToolTip("Include in 'End selected'")
+        self.check.setToolTip(tr("Include in 'End selected'"))
         self.check.toggled.connect(self.toggled.emit)
         lay.addWidget(self.check)
         icon = QLabel()
@@ -49,10 +51,10 @@ class SuggestionRow(QFrame):
         self.ram.setMinimumWidth(80)
         self.ram.setStyleSheet("font-size: 11pt; font-weight: 600;")
         lay.addWidget(self.ram)
-        kb = QPushButton("Keep")
+        kb = QPushButton(tr("Keep"))
         kb.setObjectName("link")
-        kb.setToolTip("Never suggest this program again")
-        eb = QPushButton("End task")
+        kb.setToolTip(tr("Never suggest this program again"))
+        eb = QPushButton(tr("End task"))
         eb.setMinimumWidth(92)
         lay.addWidget(kb)
         lay.addWidget(eb)
@@ -65,14 +67,15 @@ class SuggestionRow(QFrame):
             self.details.emit(self.key)
 
     def refresh(self, g):
-        n = f"  <span style='color:{theme.TEXT3}; font-size:9pt'>{g.count} processes</span>" if g.count > 1 else ""
+        n = (f"  <span style='color:{theme.TEXT3}; font-size:9pt'>{tr('Processes: {n}', n=g.count)}</span>"
+             if g.count > 1 else "")
         self.name.setText(f"<b>{g.display}</b>{n}")
         self.why.setText("  ·  ".join(g.reasons))
         self.ram.setText(fmt_bytes(g.stoppable_ram))
-        self.setToolTip(f"{g.name}\n{g.exe}\nClick for details")
+        self.setToolTip(f"{g.name}\n{ltr(g.exe)}\n" + tr("Click for details"))
 
 
-KIND = {"memory": ("Memory", theme.RAM_COLOR), "cpu": ("CPU", theme.CPU_COLOR), "gpu": ("GPU", theme.GPU_COLOR)}
+KIND = {"memory": ("Memory", theme.RAM_COLOR), "cpu": ("CPU", theme.CPU_COLOR), "gpu": ("GPU", theme.GPU_COLOR)}  # tr() at use
 
 
 class TopRow(QFrame):
@@ -91,7 +94,7 @@ class TopRow(QFrame):
         self.bar.setFixedSize(4, 40)
         lay.addWidget(self.bar, 0, Qt.AlignVCenter)
         self.kind = QLabel()
-        self.kind.setFixedWidth(64)
+        self.kind.setMinimumWidth(64)
         self.kind.setStyleSheet(f"color: {theme.TEXT2};")
         lay.addWidget(self.kind, 0, Qt.AlignTop)
         self.icon = QLabel()
@@ -127,13 +130,13 @@ class TopRow(QFrame):
         stops = ", ".join(f"stop:{i / len(colors):.2f} {c}, stop:{(i + 1) / len(colors) - 0.001:.3f} {c}"
                           for i, c in enumerate(colors))
         self.bar.setStyleSheet(f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, {stops}); border-radius: 2px;")
-        self.kind.setText("\n".join(KIND[x.kind][0] for x in ts))
+        self.kind.setText("\n".join(tr(KIND[x.kind][0]) for x in ts))
         self.icon.setPixmap(theme.icons().get(g.exe).pixmap(24, 24))
         self.name.setText(f"<b>{g.display or g.name}</b>")
         self.value.setText("\n".join(x.value for x in ts))
         self.why.setText(t.why)
         self.advice.setText(t.advice)
-        self.setToolTip(f"{g.name}\n{g.exe or 'No file path (system process)'}\nClick for details")
+        self.setToolTip(f"{g.name}\n{ltr(g.exe) or tr('No file path (system process)')}\n" + tr("Click for details"))
 
 
 class DashboardPage(QWidget):
@@ -146,7 +149,7 @@ class DashboardPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(14)
-        lay.addWidget(title("Home"))
+        lay.addWidget(title(tr("Home")))
 
         hero = card()
         hl = QHBoxLayout(hero)
@@ -156,21 +159,21 @@ class DashboardPage(QWidget):
         hl.addWidget(self.hero_icon)
         txt = QVBoxLayout()
         txt.setSpacing(2)
-        self.headline = QLabel("Checking what's running…")
+        self.headline = QLabel(tr("Checking what's running…"))
         self.headline.setStyleSheet("font-size: 14pt; font-weight: 600;")
-        self.subline = secondary("PC Booster looks for programs that use memory, CPU or graphics while you're "
-                                 "not using them.")
+        self.subline = secondary(tr("PC Booster looks for programs that use memory, CPU or graphics while "
+                                    "you're not using them."))
         txt.addWidget(self.headline)
         txt.addWidget(self.subline)
         hl.addLayout(txt, 1)
-        self.end_sel = QPushButton("End selected")
+        self.end_sel = QPushButton(tr("End selected"))
         self.end_sel.setObjectName("accent")
         self.end_sel.setMinimumHeight(34)
         self.end_sel.setEnabled(False)
         hl.addWidget(self.end_sel, 0, Qt.AlignVCenter)
         lay.addWidget(hero)
 
-        lay.addWidget(section("Using your PC the most"))
+        lay.addWidget(section(tr("Using your PC the most")))
         self.hogs = load_known_hogs()
         self.top_rows = []
         for _ in range(3):
@@ -181,16 +184,16 @@ class DashboardPage(QWidget):
             self.top_rows.append(r)
 
         row = QHBoxLayout()
-        row.addWidget(section("Suggested"))
+        row.addWidget(section(tr("Suggested")))
         row.addSpacing(8)
-        self.select_all = QPushButton("Select all")
+        self.select_all = QPushButton(tr("Select all"))
         self.select_all.setObjectName("link")
-        self.select_none = QPushButton("Select none")
+        self.select_none = QPushButton(tr("Select none"))
         self.select_none.setObjectName("link")
         row.addWidget(self.select_all)
         row.addWidget(self.select_none)
         row.addStretch()
-        row.addWidget(muted("Nothing ends until you click. Windows and security programs are protected.", wrap=False))
+        row.addWidget(muted(tr("Nothing ends until you click. Windows and security programs are protected."), wrap=False))
         lay.addLayout(row)
 
         self.scroll = QScrollArea()
@@ -200,7 +203,7 @@ class DashboardPage(QWidget):
         self.list_l = QVBoxLayout(self.list_w)
         self.list_l.setContentsMargins(0, 0, 4, 0)
         self.list_l.setSpacing(4)
-        self.empty = QLabel("Nothing to end right now. Your PC isn't running anything heavy in the background.")
+        self.empty = QLabel(tr("Nothing to end right now. Your PC isn't running anything heavy in the background."))
         self.empty.setAlignment(Qt.AlignCenter)
         self.empty.setStyleSheet(f"color: {theme.TEXT3}; padding: 40px;")
         self.empty.hide()
@@ -228,13 +231,13 @@ class DashboardPage(QWidget):
         sel = self.selected()
         total = sum(self.ram_of.get(k, 0) for k in sel)
         if n_all:
-            self.headline.setText(f"You can free about {fmt_bytes(sum(self.ram_of.values()))} of memory")
-            self.subline.setText(f"{n_all} program{'s are' if n_all != 1 else ' is'} running in the background or "
-                                 f"hasn't been used for a while. Memory in use: {self.ram_percent:.0f}%.")
+            self.headline.setText(tr("You can free about {size} of memory", size=fmt_bytes(sum(self.ram_of.values()))))
+            self.subline.setText(tr("Programs in the background or not used for a while: {n}. Memory in use: {p}%.",
+                                    n=n_all, p=f"{self.ram_percent:.0f}"))
         else:
-            self.headline.setText("Your PC is in good shape")
-            self.subline.setText(f"Memory in use: {self.ram_percent:.0f}%. Nothing worth ending right now.")
-        self.end_sel.setText(f"End selected ({len(sel)})  ·  {fmt_bytes(total)}" if sel else "End selected")
+            self.headline.setText(tr("Your PC is in good shape"))
+            self.subline.setText(tr("Memory in use: {p}%. Nothing worth ending right now.", p=f"{self.ram_percent:.0f}"))
+        self.end_sel.setText(tr("End selected ({n})", n=len(sel)) + f"  ·  {fmt_bytes(total)}" if sel else tr("End selected"))
         self.end_sel.setEnabled(bool(sel))
         self.select_all.setVisible(n_all > 0)
         self.select_none.setVisible(n_all > 0)

@@ -1,6 +1,8 @@
 """Boost page: named lists of programs to stop together, e.g. before gaming."""
 from __future__ import annotations
 
+from ..i18n import ltr, tr
+
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem, QMessageBox,
                                QPushButton, QVBoxLayout, QWidget)
@@ -30,25 +32,25 @@ class BoostPage(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(12)
-        lay.addWidget(title("Boost"))
-        lay.addWidget(secondary("Pick what you're about to do. PC Booster ends the programs that get in the way "
-                                "of it. You always see the list first, and Windows programs are never touched."))
+        lay.addWidget(title(tr("Boost")))
+        lay.addWidget(secondary(tr("Pick what you're about to do. PC Booster ends the programs that get in the way "
+                                   "of it. You always see the list first, and Windows programs are never touched.")))
         body = QHBoxLayout()
         body.setSpacing(14)
 
         left = card()
         ll = QVBoxLayout(left)
         ll.setContentsMargins(12, 12, 12, 12)
-        ll.addWidget(muted("Profiles", wrap=False))
+        ll.addWidget(muted(tr("Profiles"), wrap=False))
         self.profiles = QListWidget()
         self.profiles.setIconSize(QSize(18, 18))
         ll.addWidget(self.profiles, 1)
         pb = QHBoxLayout()
-        self.new_btn = icon_button(theme.G.ADD, "New profile")
+        self.new_btn = icon_button(theme.G.ADD, tr("New profile"))
         self.ren_btn = icon_button(theme.G.RENAME)
-        self.ren_btn.setToolTip("Rename profile")
+        self.ren_btn.setToolTip(tr("Rename profile"))
         self.del_btn = icon_button(theme.G.DELETE, "", "subtle")
-        self.del_btn.setToolTip("Delete profile")
+        self.del_btn.setToolTip(tr("Delete profile"))
         pb.addWidget(self.new_btn, 1)
         pb.addWidget(self.ren_btn)
         pb.addWidget(self.del_btn)
@@ -64,7 +66,7 @@ class BoostPage(QWidget):
         self.pname = title("")
         hdr.addWidget(self.pname)
         hdr.addStretch()
-        self.apply_btn = icon_button(theme.G.ROCKET, "Boost now", "accent")
+        self.apply_btn = icon_button(theme.G.ROCKET, tr("Boost now"), "accent")
         hdr.addWidget(self.apply_btn)
         rl.addLayout(hdr)
         self.desc = secondary("")
@@ -78,10 +80,10 @@ class BoostPage(QWidget):
         self.add_combo = QComboBox()
         self.add_combo.setEditable(True)
         self.add_combo.setInsertPolicy(QComboBox.NoInsert)
-        self.add_combo.lineEdit().setPlaceholderText("Pick a running program or type an exe name, e.g. spotify.exe")
+        self.add_combo.lineEdit().setPlaceholderText(tr("Pick a running program or type an exe name, e.g. spotify.exe"))
         add.addWidget(self.add_combo, 1)
-        self.add_btn = QPushButton("Add")
-        self.rem_btn = icon_button(theme.G.DELETE, "Remove", "subtle")
+        self.add_btn = QPushButton(tr("Add"))
+        self.rem_btn = icon_button(theme.G.DELETE, tr("Remove"), "subtle")
         add.addWidget(self.add_btn)
         add.addWidget(self.rem_btn)
         rl.addLayout(add)
@@ -100,7 +102,7 @@ class BoostPage(QWidget):
 
     def current(self) -> str | None:
         it = self.profiles.currentItem()
-        return it.text() if it else None
+        return it.data(Qt.UserRole) if it else None   # stored (English) key; the text shown is translated
 
     def reload_profiles(self, select: str | None = None):
         sel = select or self.current()
@@ -108,9 +110,12 @@ class BoostPage(QWidget):
         self.profiles.clear()
         order = list(PROFILE_GLYPHS)
         for n in sorted(self.config.profiles, key=lambda n: (order.index(n) if n in order else 99, n.lower())):
-            self.profiles.addItem(QListWidgetItem(profile_icon(n), n))
+            it = QListWidgetItem(profile_icon(n), tr(n))
+            it.setData(Qt.UserRole, n)
+            self.profiles.addItem(it)
         self.profiles.blockSignals(False)
-        items = self.profiles.findItems(sel, Qt.MatchExactly) if sel else []
+        items = [self.profiles.item(i) for i in range(self.profiles.count())
+                 if sel and self.profiles.item(i).data(Qt.UserRole) == sel]
         self.profiles.setCurrentItem(items[0] if items else self.profiles.item(0))
         self._show_profile(self.current())
 
@@ -118,7 +123,7 @@ class BoostPage(QWidget):
         has = bool(name)
         for w in (self.apply_btn, self.add_btn, self.rem_btn, self.ren_btn, self.del_btn, self.add_combo):
             w.setEnabled(has)
-        self.pname.setText(name or "No profile yet. Click New.")
+        self.pname.setText(tr(name) if name else tr("No profile yet. Click New."))
         self.desc.setText(profile_description(name) if name else "")
         self.programs.clear()
         if not name:
@@ -128,7 +133,8 @@ class BoostPage(QWidget):
         for exe in self.config.profiles.get(name, []):
             g = running.get(exe)
             it = QListWidgetItem(theme.icons().get(g.exe if g else ""),
-                                 f"{g.display}  ({exe})  ·  running, {fmt_bytes(g.ram)}" if g else f"{exe}  ·  not running")
+                                 f"{g.display}  ({ltr(exe)})  ·  " + tr("running, {size}", size=fmt_bytes(g.ram)) if g
+                                 else f"{ltr(exe)}  ·  " + tr("not running"))
             it.setData(Qt.UserRole, exe)
             if not g:
                 it.setForeground(Qt.gray)
@@ -142,9 +148,9 @@ class BoostPage(QWidget):
         by = self.snap.by_key()
         run = [by[e] for e in self.config.profiles.get(name, []) if e in by and not by[e].protected]
         ram = sum(g.stoppable_ram for g in run)
-        self.running_lbl.setText(f"{len(run)} of {len(self.config.profiles.get(name, []))} programs in this profile "
-                                 f"are running now. Boosting frees about {fmt_bytes(ram)}." if run else
-                                 "None of the programs in this profile are running right now.")
+        self.running_lbl.setText(tr("Running now: {n} of {total} programs in this profile. Boosting frees about {size}.",
+                                    n=len(run), total=len(self.config.profiles.get(name, [])), size=fmt_bytes(ram))
+                                 if run else tr("None of the programs in this profile are running right now."))
         self.apply_btn.setEnabled(bool(run))
 
     def update_snapshot(self, snap):
@@ -164,11 +170,11 @@ class BoostPage(QWidget):
             self._show_profile(self.current())
 
     def _new(self):
-        name, ok = QInputDialog.getText(self, "New profile", "Profile name:")
+        name, ok = QInputDialog.getText(self, tr("New profile"), tr("Profile name:"))
         name = name.strip()
         if ok and name:
             if name in self.config.profiles:
-                QMessageBox.information(self, "New profile", "A profile with this name already exists.")
+                QMessageBox.information(self, tr("New profile"), tr("A profile with this name already exists."))
                 return
             self.config.set_profile(name, [])
             self.reload_profiles(name)
@@ -177,14 +183,14 @@ class BoostPage(QWidget):
         old = self.current()
         if not old:
             return
-        new, ok = QInputDialog.getText(self, "Rename profile", "New name:", text=old)
+        new, ok = QInputDialog.getText(self, tr("Rename profile"), tr("New name:"), text=old)
         if ok and new.strip() and new.strip() != old:
             self.config.rename_profile(old, new.strip())
             self.reload_profiles(new.strip())
 
     def _delete(self):
         name = self.current()
-        if name and QMessageBox.question(self, "Delete profile", f"Delete the profile '{name}'?") == QMessageBox.Yes:
+        if name and QMessageBox.question(self, tr("Delete profile"), tr("Delete the profile '{name}'?", name=tr(name))) == QMessageBox.Yes:
             self.config.delete_profile(name)
             self.reload_profiles()
 

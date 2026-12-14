@@ -1,11 +1,13 @@
 """Settings page: alerts, refresh, idle time, start with Windows, and the 'Always keep' list."""
 from __future__ import annotations
 
+from ..i18n import tr
+
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (QCheckBox, QFormLayout, QHBoxLayout, QLabel, QListWidget, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QListWidget, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
                                QWidget)
 
-from .. import __version__
+from .. import __version__, i18n
 from . import theme
 from .widgets import card, muted, section, title
 
@@ -15,6 +17,7 @@ class SettingsPage(QWidget):
     interval_changed = Signal(int)
     autostart_changed = Signal(bool)
     test_alert = Signal()
+    language_changed = Signal(str)
 
     def __init__(self, config):
         super().__init__()
@@ -32,30 +35,31 @@ class SettingsPage(QWidget):
         lay = QVBoxLayout(inner)
         lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(14)
-        lay.addWidget(title("Settings"))
+        lay.addWidget(title(tr("Settings")))
 
         box = card()
         form = QFormLayout(box)
         form.setContentsMargins(18, 16, 18, 16)
         form.setVerticalSpacing(12)
         form.setHorizontalSpacing(24)
-        self.alerts = QCheckBox("Notify me when RAM stays high")
+        self.alerts = QCheckBox(tr("Notify me when memory stays high"))
         self.alerts.setChecked(s.alerts_enabled)
-        form.addRow("Alerts", self.alerts)
+        form.addRow(tr("Language"), self._language(s))
+        form.addRow(tr("Alerts"), self.alerts)
         self.threshold = self._spin(50, 99, s.alert_threshold, " %")
-        form.addRow("RAM alert threshold", self.threshold)
-        self.alert_secs = self._spin(10, 600, s.alert_seconds, " s")
-        form.addRow("…for at least", self.alert_secs)
-        self.cooldown = self._spin(1, 240, s.alert_cooldown_min, " min")
-        form.addRow("At most one alert every", self.cooldown)
-        self.refresh = self._spin(1, 30, s.refresh_seconds, " s")
-        form.addRow("Refresh every", self.refresh)
-        self.idle = self._spin(5, 600, s.idle_minutes, " min")
-        form.addRow("'Not used' after", self.idle)
-        self.autostart = QCheckBox("Start PC Booster with Windows (in the tray)")
+        form.addRow(tr("Memory alert threshold"), self.threshold)
+        self.alert_secs = self._spin(10, 600, s.alert_seconds, " " + tr("s"))
+        form.addRow(tr("…for at least"), self.alert_secs)
+        self.cooldown = self._spin(1, 240, s.alert_cooldown_min, " " + tr("min"))
+        form.addRow(tr("At most one alert every"), self.cooldown)
+        self.refresh = self._spin(1, 30, s.refresh_seconds, " " + tr("s"))
+        form.addRow(tr("Refresh every"), self.refresh)
+        self.idle = self._spin(5, 600, s.idle_minutes, " " + tr("min"))
+        form.addRow(tr("'Not used' after"), self.idle)
+        self.autostart = QCheckBox(tr("Start PC Booster with Windows (in the tray)"))
         self.autostart.setChecked(s.start_with_windows)
-        form.addRow("Startup", self.autostart)
-        test = QPushButton("Send a test alert")
+        form.addRow(tr("Startup"), self.autostart)
+        test = QPushButton(tr("Send a test alert"))
         test.setMinimumHeight(34)
         test.setFixedWidth(180)
         form.addRow("", test)
@@ -64,14 +68,14 @@ class SettingsPage(QWidget):
         keep = card()
         kl = QVBoxLayout(keep)
         kl.setContentsMargins(18, 14, 18, 14)
-        kl.addWidget(section("Always keep"))
-        kl.addWidget(muted("These programs are never suggested for stopping. Add one from Home (Keep) or "
-                           "with a right-click on the Processes page."))
+        kl.addWidget(section(tr("Always keep")))
+        kl.addWidget(muted(tr("These programs are never suggested for ending. Add one from Home (Keep) or "
+                              "with a right-click on the Processes page.")))
         self.keep_list = QListWidget()
         kl.addWidget(self.keep_list, 1)
         row = QHBoxLayout()
         row.addStretch()
-        rm = QPushButton("Remove selected")
+        rm = QPushButton(tr("Remove selected"))
         row.addWidget(rm)
         kl.addLayout(row)
         self.keep_list.setMinimumHeight(160)
@@ -79,15 +83,15 @@ class SettingsPage(QWidget):
         about = card()
         al = QVBoxLayout(about)
         al.setContentsMargins(18, 14, 18, 14)
-        al.addWidget(section("About"))
-        link = QLabel(f"PC Booster {__version__}  ·  MIT License  ·  "
+        al.addWidget(section(tr("About")))
+        link = QLabel(f"PC Booster {__version__}  ·  {tr('MIT License')}  ·  "
                       f"<a style='color:{theme.ACCENT}' href='https://github.com/chakibabderrezag2/pc-booster'>"
-                      "Source code and updates</a>")
+                      f"{tr('Source code and updates')}</a>")
         link.setOpenExternalLinks(True)
         al.addWidget(link)
-        priv = QLabel(f"PC Booster does not send any information over the internet.  "
+        priv = QLabel(tr("PC Booster does not send any information over the internet.") + "  "
                       f"<a style='color:{theme.ACCENT}' href='https://github.com/chakibabderrezag2/pc-booster/blob/main/"
-                      "PRIVACY.md'>Privacy policy</a>")
+                      f"PRIVACY.md'>{tr('Privacy policy')}</a>")
         priv.setOpenExternalLinks(True)
         priv.setProperty("muted", True)
         al.addWidget(priv)
@@ -109,10 +113,27 @@ class SettingsPage(QWidget):
         sp.setValue(val)
         sp.setSuffix(suffix)
         sp.setButtonSymbols(QSpinBox.NoButtons)
-        sp.setToolTip("Type a value or use the mouse wheel / arrow keys")
+        sp.setToolTip(tr("Type a value or use the mouse wheel / arrow keys"))
         sp.setFixedWidth(130)
         sp.setMinimumHeight(34)
         return sp
+
+    def _language(self, s):
+        box = QComboBox()
+        box.addItem(tr("Same as Windows"), "auto")
+        for code, name in i18n.LANGS.items():
+            box.addItem(name, code)
+        box.setCurrentIndex(max(0, box.findData(s.language)))
+        box.setFixedWidth(200)
+
+        def picked(_i):
+            code = box.currentData()
+            if code != self.config.settings.language:
+                self.config.settings.language = code
+                self.config.save()
+                self.language_changed.emit(code)
+        box.currentIndexChanged.connect(picked)
+        return box
 
     def _save(self):
         s = self.config.settings

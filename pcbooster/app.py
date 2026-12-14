@@ -58,6 +58,16 @@ def main(argv=None) -> int:
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(argv)
     app.setApplicationName("PC Booster")
+    config = Config()
+    from . import i18n
+    code = i18n.init(config.settings.language)
+    if code != "en":
+        from PySide6.QtCore import QLibraryInfo, QTranslator
+        qt_tr = QTranslator(app)
+        if qt_tr.load(f"qtbase_{code}", QLibraryInfo.path(QLibraryInfo.TranslationsPath)):
+            app.installTranslator(qt_tr)
+    if i18n.is_rtl():
+        app.setLayoutDirection(Qt.RightToLeft)
     app.setQuitOnLastWindowClosed(False)
 
     replace = "--replace" in argv
@@ -75,7 +85,7 @@ def main(argv=None) -> int:
 
     app.setStyleSheet(theme.stylesheet())
     app.setWindowIcon(theme.app_icon())
-    win = MainWindow(Config(), start_hidden="--minimized" in argv)
+    win = MainWindow(config, start_hidden="--minimized" in argv)
 
     QLocalServer.removeServer(SERVER)
     server = QLocalServer()

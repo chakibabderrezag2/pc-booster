@@ -1,6 +1,8 @@
 """Settings, keep list and Boost profiles, stored as JSON in %APPDATA%\\PCBooster."""
 from __future__ import annotations
 
+from ..i18n import tr
+
 import json
 import os
 import threading
@@ -64,7 +66,7 @@ DEFAULT_PROFILES = {k: sorted(set(v[0])) for k, v in DEFAULT_PROFILE_INFO.items(
 
 def profile_description(name: str) -> str:
     info = DEFAULT_PROFILE_INFO.get(name)
-    return info[1] if info else "Your own profile."
+    return tr(info[1]) if info else tr("Your own profile.")
 
 
 @dataclass
@@ -78,6 +80,7 @@ class Settings:
     start_with_windows: bool = False
     keep: list[str] = field(default_factory=list)  # exe names never suggested
     defaults_offered: list[str] = field(default_factory=list)  # built-in profiles already added once
+    language: str = "auto"            # auto | en | fr | ar (applied on restart)
 
 
 class Config:

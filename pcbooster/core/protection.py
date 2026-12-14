@@ -1,6 +1,8 @@
 """Rules that decide which processes may never be stopped."""
 from __future__ import annotations
 
+from ..i18n import tr
+
 import os
 
 from .config import load_protected
@@ -17,27 +19,27 @@ def name_rule(name: str, exe_path: str, windir: str = "c:\\windows\\") -> str | 
     """Reason a program is protected because of what it is, or None."""
     n = name.lower()
     if n in SECURITY_NAMES:
-        return "Security software"
+        return tr("Security software")
     if n in SHARED_NAMES:
-        return "Shared runtime other programs depend on"
+        return tr("Shared runtime other programs depend on")
     if n in SYSTEM_NAMES:
-        return "Windows system process"
+        return tr("Windows system process")
     p = (exe_path or "").lower()
     if not p:
-        return "System process (no file path)"
+        return tr("System process (no file path)")
     if p.startswith(windir) and n not in WINDIR_ALLOWED:
-        return "Part of Windows"
+        return tr("Part of Windows")
     return None
 
 
 def pid_rule(pid: int, username: str | None, me: str | None) -> str | None:
     """Reason a single process instance is protected because of who runs it, or None."""
     if pid in (0, 4):
-        return "Windows kernel"
+        return tr("Windows kernel")
     if pid == SELF_PID:
-        return "PC Booster itself"
+        return tr("PC Booster itself")
     if username is None:
-        return "Runs as SYSTEM or with higher rights"
+        return tr("Runs as SYSTEM or with higher rights")
     if me and username.lower() != me.lower():
-        return f"Runs as {username}"
+        return tr("Runs as {user}", user=username)
     return None

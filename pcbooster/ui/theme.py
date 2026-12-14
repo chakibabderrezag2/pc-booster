@@ -267,7 +267,7 @@ def apply_dark_titlebar(win_id: int) -> None:
 
 
 # ---------------------------------------------------------------- Windows 11 toggle switches
-def _toggle_png(path: str, on: bool, enabled: bool) -> None:
+def _toggle_png(path: str, on: bool, enabled: bool, rtl: bool = False) -> None:
     w, h = 40, 20
     pm = QPixmap(w * 2, h * 2)
     pm.setDevicePixelRatio(2)
@@ -280,14 +280,14 @@ def _toggle_png(path: str, on: bool, enabled: bool) -> None:
         p.setBrush(QColor(ACCENT if enabled else "#5a5a5a"))
         p.drawRoundedRect(r, h / 2, h / 2)
         p.setBrush(QColor(ON_ACCENT if enabled else "#2b2b2b"))
-        p.drawEllipse(QPointF(w - h / 2, h / 2), 6, 6)
+        p.drawEllipse(QPointF(h / 2 if rtl else w - h / 2, h / 2), 6, 6)
     else:
         p.setPen(QColor("#9a9a9a" if enabled else "#4a4a4a"))
         p.setBrush(QColor("#272727"))
         p.drawRoundedRect(r, h / 2, h / 2)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor("#cfcfcf" if enabled else "#4a4a4a"))
-        p.drawEllipse(QPointF(h / 2, h / 2), 5, 5)
+        p.drawEllipse(QPointF(w - h / 2 if rtl else h / 2, h / 2), 5, 5)
     p.end()
     pm.save(path, "PNG")
 
@@ -316,11 +316,13 @@ def stylesheet() -> str:
     import tempfile
     d = os.path.join(tempfile.gettempdir(), "pcbooster-ui")
     os.makedirs(d, exist_ok=True)
+    from .. import i18n
+    rtl = i18n.is_rtl()
     files = {}
     for on in (True, False):
         for en in (True, False):
-            f = os.path.join(d, f"toggle_{int(on)}{int(en)}.png").replace("\\", "/")
-            _toggle_png(f, on, en)
+            f = os.path.join(d, f"toggle_{int(on)}{int(en)}{int(rtl)}.png").replace("\\", "/")
+            _toggle_png(f, on, en, rtl)
             files[(on, en)] = f
     check = os.path.join(d, "check.png").replace("\\", "/")
     _check_png(check)

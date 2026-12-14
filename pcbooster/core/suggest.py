@@ -1,22 +1,23 @@
 """Decide which programs are probably not being used and are worth stopping."""
 from __future__ import annotations
 
+from ..i18n import ltr, tr
+
 MB = 1024 * 1024
 SUGGEST_SCORE = 4
 
 
 def fmt_bytes(n: float) -> str:
-    if n >= 1024 * MB:
-        return f"{n / (1024 * MB):.1f} GB"
-    return f"{n / MB:.0f} MB"
+    t = f"{n / (1024 * MB):.1f} GB" if n >= 1024 * MB else f"{n / MB:.0f} MB"
+    return ltr(t)  # keeps "1.2 GB" in one piece inside Arabic text
 
 
 def fmt_minutes(m: float) -> str:
     m = int(m)
     if m < 60:
-        return f"{m} min"
+        return tr("{n} min", n=m)
     h, mm = divmod(m, 60)
-    return f"{h} h {mm} min" if mm else f"{h} h"
+    return tr("{h} h {m} min", h=h, m=mm) if mm else tr("{h} h", h=h)
 
 
 def score_group(g, *, now: float, tracking_since: float, idle_minutes: int, hog_reason: str | None):
@@ -25,10 +26,10 @@ def score_group(g, *, now: float, tracking_since: float, idle_minutes: int, hog_
     score = 0
     if hog_reason:
         score += 3
-        reasons.append(hog_reason)
+        reasons.append(tr(hog_reason))
     if not g.has_window:
         score += 2
-        reasons.append("Runs in the background (no open window)")
+        reasons.append(tr("Runs in the background (no open window)"))
     else:
         last = g.last_used if g.last_used is not None else tracking_since
         idle = (now - last) / 60
@@ -36,24 +37,24 @@ def score_group(g, *, now: float, tracking_since: float, idle_minutes: int, hog_
             return 0, []  # it has a window and was used recently: the user needs it
         score += 2
         if g.last_used is None:
-            reasons.append(f"Not used since PC Booster started ({fmt_minutes(idle)})")
+            reasons.append(tr("Not used since PC Booster started ({time})", time=fmt_minutes(idle)))
         else:
-            reasons.append(f"Not used for {fmt_minutes(idle)}")
+            reasons.append(tr("Not used for {time}", time=fmt_minutes(idle)))
     if g.stoppable_ram >= 500 * MB:
         score += 2
-        reasons.append(f"Uses {fmt_bytes(g.stoppable_ram)} of RAM")
+        reasons.append(tr("Uses {size} of RAM", size=fmt_bytes(g.stoppable_ram)))
     elif g.stoppable_ram >= 200 * MB:
         score += 1
-        reasons.append(f"Uses {fmt_bytes(g.stoppable_ram)} of RAM")
+        reasons.append(tr("Uses {size} of RAM", size=fmt_bytes(g.stoppable_ram)))
     if g.cpu >= 5:
         score += 1
-        reasons.append(f"Uses {g.cpu:.0f}% CPU")
+        reasons.append(tr("Uses {n}% CPU", n=f"{g.cpu:.0f}"))
     if g.gpu >= 5:
         score += 2
-        reasons.append(f"Uses {g.gpu:.0f}% GPU")
+        reasons.append(tr("Uses {n}% GPU", n=f"{g.gpu:.0f}"))
     if g.gpu_mem >= 300 * MB:
         score += 1
-        reasons.append(f"Holds {fmt_bytes(g.gpu_mem)} of GPU memory")
+        reasons.append(tr("Holds {size} of GPU memory", size=fmt_bytes(g.gpu_mem)))
     return score, reasons
 
 

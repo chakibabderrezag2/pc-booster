@@ -1,13 +1,15 @@
 """Reusable widgets: live metric tiles with history graphs, in-app info bar, background-task runner, helpers."""
 from __future__ import annotations
 
+from ..i18n import tr
+
 import threading
 from collections import deque
 from typing import Callable
 
 from PySide6.QtCore import (QEasingCurve, QObject, QPointF, QPropertyAnimation, QRectF, QSize, Qt, QTimer,
                             QVariantAnimation, Signal, Slot)
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QFontMetrics, QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QWidget)
 
@@ -53,8 +55,8 @@ class MetricTile(QFrame):
         self.anim.setStartValue(self.shown)
         self.anim.setEndValue(value)
         self.anim.start()
-        self.setToolTip(f"{self.name}: {'not available' if na else f'{value:.0f}%'}\n{sub}\nClick to sort programs "
-                        f"by {self.name}")
+        self.setToolTip(f"{self.name}: {tr('not available') if na else f'{value:.0f}%'}\n{sub}\n"
+                        + tr("Click to sort programs by {name}", name=self.name))
 
     def enterEvent(self, e):
         self.hover = True
@@ -104,23 +106,29 @@ class MetricTile(QFrame):
             p.drawPath(line)
             p.restore()
 
+        # Text: name and value on the leading side, detail on the trailing side (mirrored for right-to-left).
+        rtl = self.layoutDirection() == Qt.RightToLeft
+        lead = (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter | Qt.AlignAbsolute
+        trail = (Qt.AlignLeft if rtl else Qt.AlignRight) | Qt.AlignVCenter | Qt.AlignAbsolute
+        half = (r.width() - 28) / 2
+        name_r = QRectF(r.right() - 14 - half if rtl else r.left() + 14, r.top() + 10, half, 18)
+        sub_r = QRectF(r.left() + 14 if rtl else r.left() + 14 + half, r.top() + 10, half, 18)
         f = QFont("Segoe UI Variable Text")
         f.setPixelSize(13)
         p.setFont(f)
         p.setPen(QColor(theme.TEXT2))
-        p.drawText(QRectF(r.left() + 14, r.top() + 10, 80, 18), Qt.AlignLeft | Qt.AlignVCenter, self.name)
+        p.drawText(name_r, lead, QFontMetrics(f).elidedText(self.name, Qt.ElideRight, int(half)))
         f2 = QFont("Segoe UI Variable Display")
         f2.setPixelSize(22)
         f2.setWeight(QFont.DemiBold)
         p.setFont(f2)
         p.setPen(QColor(theme.TEXT))
         txt = "—" if self.na else f"{self.shown:.0f}%"
-        p.drawText(QRectF(r.left() + 14, r.top() + 24, 90, 26), Qt.AlignLeft | Qt.AlignVCenter, txt)
+        p.drawText(QRectF(r.left() + 14, r.top() + 24, r.width() - 28, 26), lead, txt)
         f.setPixelSize(12)
         p.setFont(f)
         p.setPen(QColor(theme.TEXT3))
-        p.drawText(QRectF(r.left() + 100, r.top() + 10, r.width() - 114, 18), Qt.AlignRight | Qt.AlignVCenter,
-                   self.sub)
+        p.drawText(sub_r, trail, QFontMetrics(f).elidedText(self.sub, Qt.ElideRight, int(half)))
         p.end()
 
 
