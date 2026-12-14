@@ -147,3 +147,10 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 7. ~~Follow-ups found in session 3 (app)~~ fixed: Arabic sizes kept left-to-right (Processes memory column, memory tile), sidebar width fits the longest label (French), Processes row selection works in RTL (Qt's selectRow selects nothing in right-to-left; now via the selection model, also fixes Home click-through in Arabic).
 6. ~~Website in French and Arabic~~ done in session 3 (EN/FR/العربية switch, saved in localStorage, RTL for Arabic).
 5. User's own steps: GitHub 2FA, SignPath application, Microsoft Store developer account (see SIGNING_AND_STORE.md).
+
+## Status at end of session 3 (2026-12-14)
+- Released v1.2.1 (exe + msix): FR/AR proofreading, Arabic LTR sizes, RTL row selection fix, French sidebar width, bootloader compiled from source. PCBooster.exe SHA-256 3be77cb27c9d002491e1f131c5a30aa6621777d2d15f9c778d30ada12fbafdfe (not yet on VirusTotal).
+- Website: EN/FR/AR with a fully working multi-page demo (sample data).
+- Store: screenshots in store/screenshots/{en,fr,ar}, listings LISTING(.fr/.ar).md.
+- Waiting: Microsoft and SecureAge false-positive answers for v1.2.0.
+- Next: SignPath code signing (user: GitHub 2FA, then apply at signpath.org/apply; see SIGNING_AND_STORE.md), then the Microsoft Store account.

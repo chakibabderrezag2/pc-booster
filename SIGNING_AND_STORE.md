@@ -24,7 +24,7 @@
    - Variables: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`
    - Secret: `SIGNPATH_API_TOKEN`
    - In SignPath, set the artifact configuration root to `<zip-file>` containing `PCBooster.exe`.
-4. Make a new release tag (for example `v1.2.0`). The workflow builds the .exe, SignPath asks you to approve, and the signed .exe is attached to the release.
+4. Make a new release tag (for example `v1.2.2`). The workflow builds the .exe, SignPath asks you to approve, and the signed .exe is attached to the release.
 
 ## 2. Microsoft Store
 
