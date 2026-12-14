@@ -143,7 +143,7 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 1. ~~Proofread French and Arabic~~ done in session 3 (24 FR / 37 AR fixes); a native speaker should still confirm.
 2. ~~Store screenshots~~ done in session 3: store/screenshots/{en,fr,ar}/ (1600x1000, clean GitHub runner).
 3. ~~Translate the Store listing~~ done: store/LISTING.fr.md, store/LISTING.ar.md.
-4. VirusTotal: v1.2.0 PCBooster.exe SHA-256 be4290890fdda8b12273300d057e13b2c241eaa377afbd0d5441a38d93ae5c6c is NOT known to VirusTotal (session 3); uploading waits for the user's OK.
+4. VirusTotal (uploaded by the user, session 3): v1.2.0 PCBooster.exe (SHA-256 be4290890fdda8b12273300d057e13b2c241eaa377afbd0d5441a38d93ae5c6c) = 2/64. Microsoft: Trojan:Win32/Wacatac.B!ml (machine-learning heuristic, typical false positive for unsigned PyInstaller exes); SecureAge: Malicious. All others undetected. To do (user, needs Microsoft sign-in): report a false positive at https://www.microsoft.com/en-us/wdsi/filesubmission; code signing (SignPath) and the Store MSIX should also help. https://www.virustotal.com/gui/file/be4290890fdda8b12273300d057e13b2c241eaa377afbd0d5441a38d93ae5c6c
 7. Follow-ups found in session 3 (app): Arabic shows sizes reversed ("MB 98", "GB 16.0 من 2.7"): wrap fmt_bytes output in LRI/PDI; French sidebar clips "Applications de démarrage"; in Arabic the Processes details pane does not open from selectRow in store/screenshots.py.
 6. ~~Website in French and Arabic~~ done in session 3 (EN/FR/العربية switch, saved in localStorage, RTL for Arabic).
 5. User's own steps: GitHub 2FA, SignPath application, Microsoft Store developer account (see SIGNING_AND_STORE.md).
