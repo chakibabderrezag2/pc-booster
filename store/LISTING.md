@@ -43,7 +43,7 @@ https://github.com/chakibabderrezag2/pc-booster/blob/main/PRIVACY.md
 https://github.com/chakibabderrezag2/pc-booster
 
 ## Screenshots (1366×768 or larger, PNG)
-Take them on a PC or account with no personal file paths or usernames visible: Home, Processes with the details panel, Boost, Activity.
+`store/screenshots/en/` (1600×1000, taken on a clean GitHub runner by the msix-test workflow, so no personal paths or user names): Home, Processes with the details panel, Boost, Activity, Settings. French and Arabic sets are in `store/screenshots/fr/` and `store/screenshots/ar/`, listings in `LISTING.fr.md` and `LISTING.ar.md`.
 
 ## Wording to avoid (Store policy 10.1)
 Don't promise a faster PC, fix-alls or percentages like "up to 80% faster". The app frees memory used by programs you aren't using, so say exactly that.
