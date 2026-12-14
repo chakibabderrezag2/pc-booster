@@ -144,5 +144,5 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 2. Store screenshots: take them from the msix-test artifact (clean machine), at least 1366x768; add FR/AR variants for the Store listing in those languages.
 3. Translate store/LISTING.md into French and Arabic for the Store listing.
 4. Optional: VirusTotal hash lookup of the v1.2.0 exe (user gave OK).
-6. Website (docs/index.html, live at https://chakibabderrezag2.github.io/pc-booster/): add French and Arabic (RTL) versions with a language switch.
+6. ~~Website in French and Arabic~~ done in session 3 (EN/FR/العربية switch, saved in localStorage, RTL for Arabic).
 5. User's own steps: GitHub 2FA, SignPath application, Microsoft Store developer account (see SIGNING_AND_STORE.md).

@@ -32,7 +32,7 @@
          box-shadow:0 30px 80px #000a, 0 0 0 1px #ffffff08 inset; transform:perspective(1600px) rotateX(4deg); transition:transform .5s; }
   .win:hover { transform:perspective(1600px) rotateX(0); }
   .titlebar { height:34px; display:flex; align-items:center; gap:8px; padding:0 14px; color:var(--text2); font-size:13px; background:#1b1b1b; }
-  .titlebar .dots { margin-left:auto; letter-spacing:14px; color:var(--text3); }
+  .titlebar .dots { margin-inline-start:auto; letter-spacing:14px; color:var(--text3); }
   .app { display:grid; grid-template-columns:180px 1fr; min-height:420px; }
   nav { background:#1c1c1c; padding:12px 8px; }
   nav div { padding:9px 12px; border-radius:5px; color:var(--text2); font-size:14px; }
@@ -48,7 +48,7 @@
           background:linear-gradient(135deg,#2f3a40,#262626); border:1px solid #3a4a52; }
   .hero h3 { margin:0; font-size:19px; }
   .hero p { margin:2px 0 0; color:var(--text2); font-size:14px; }
-  .hero .btn { margin-left:auto; padding:9px 14px; font-size:14px; }
+  .hero .btn { margin-inline-start:auto; padding:9px 14px; font-size:14px; }
   .hero .btn:disabled { opacity:.5; transform:none; cursor:default; }
   button.btn { cursor:pointer; font:inherit; font-weight:600; }
   .row { display:flex; align-items:center; gap:12px; padding:10px 12px; background:var(--card); border-radius:6px; margin-top:5px;
@@ -57,8 +57,17 @@
   .row input { width:16px; height:16px; accent-color:var(--accent); }
   .row .ic { width:26px; height:26px; border-radius:6px; display:grid; place-items:center; font-weight:700; font-size:13px; }
   .row .why { color:var(--text2); font-size:13px; }
-  .row .mb { margin-left:auto; font-weight:600; }
+  .row .mb { margin-inline-start:auto; font-weight:600; unicode-bidi:isolate; }
   .note { margin-top:12px; color:var(--text3); font-size:13px; }
+  [dir=rtl] .row.gone { transform:translateX(-40px); }
+  [dir=rtl] nav div.on { background:linear-gradient(270deg,#60cdff24,#2d2d2d); }
+  [dir=rtl] h1 { letter-spacing:0; }
+  [dir=rtl] body { font-family:"Segoe UI",Tahoma,system-ui,sans-serif; }
+  .top { display:flex; align-items:center; gap:10px; }
+  .langs { margin-inline-start:auto; display:flex; gap:4px; }
+  .langs button { background:transparent; border:1px solid var(--stroke); color:var(--text2); border-radius:5px; padding:4px 10px; font:inherit; font-size:14px; cursor:pointer; }
+  .langs button[aria-pressed=true] { background:var(--card); color:#fff; border-color:var(--accent); }
+  .ltr { direction:ltr; unicode-bidi:isolate; }
   .toast { margin-top:10px; padding:9px 12px; border-radius:6px; background:#393d1b; color:#dff0b8; font-size:14px; display:none; }
   /* features */
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:22px; }
@@ -75,31 +84,32 @@
 <body>
 <header>
   <div class="wrap">
-    <div class="brand"><img src="icon.png" alt="">PC Booster</div>
-    <h1>See what's slowing your PC,<br><span>and end it safely.</span></h1>
-    <p class="lead">A free Windows app that shows which programs use your memory, CPU and graphics card, explains why in plain words, and ends the ones you aren't using, but only after you confirm.</p>
+    <div class="top"><div class="brand"><img src="icon.png" alt="">PC Booster</div>
+      <div class="langs" role="group" aria-label="Language"><button data-lang="en" lang="en">EN</button><button data-lang="fr" lang="fr">FR</button><button data-lang="ar" lang="ar">العربية</button></div></div>
+    <h1 data-i="h1"></h1>
+    <p class="lead" data-i="lead">A free Windows app that shows which programs use your memory, CPU and graphics card, explains why in plain words, and ends the ones you aren't using, but only after you confirm.</p>
     <div class="buttons">
-      <a class="btn primary" href="https://github.com/chakibabderrezag2/pc-booster/releases/latest/download/PCBooster.exe">⬇ Download for Windows (.exe)</a>
-      <a class="btn" href="#demo">▶ Try the demo</a>
-      <a class="btn" href="https://github.com/chakibabderrezag2/pc-booster">Source code on GitHub</a>
+      <a class="btn primary" href="https://github.com/chakibabderrezag2/pc-booster/releases/latest/download/PCBooster.exe" data-i="dl">⬇ Download for Windows (.exe)</a>
+      <a class="btn" href="#demo" data-i="try">▶ Try the demo</a>
+      <a class="btn" href="https://github.com/chakibabderrezag2/pc-booster" data-i="src">Source code on GitHub</a>
     </div>
-    <p class="small">Windows 10 and 11 · Free and open source (MIT) · English, Français, العربية · No account, no internet connection</p>
+    <p class="small" data-i="meta">Windows 10 and 11 · Free and open source (MIT) · English, Français, العربية · No account, no internet connection</p>
   </div>
 </header>
 
 <section id="demo">
   <div class="wrap">
-    <h2>Try it here</h2>
-    <p class="small">An interactive demo with sample data. Tick programs, then click <b>End selected</b>. The real app does this with the programs running on your PC.</p>
+    <h2 data-i="demoH">Try it here</h2>
+    <p class="small" data-i="demoP">An interactive demo with sample data. Tick programs, then click <b>End selected</b>. The real app does this with the programs running on your PC.</p>
     <div class="win" style="margin-top:20px">
       <div class="titlebar"><img src="icon.png" width="16" alt=""> PC Booster <span class="dots">– ▢ ✕</span></div>
       <div class="app">
-        <nav><div class="on">Home</div><div>Processes</div><div>Startup apps</div><div>Boost</div><div>Activity</div><div>Settings</div></nav>
+        <nav><div class="on" data-i="navHome">Home</div><div data-i="navProc">Processes</div><div data-i="navStart">Startup apps</div><div data-i="navBoost">Boost</div><div data-i="navAct">Activity</div><div data-i="navSet">Settings</div></nav>
         <div class="content">
           <div class="tiles">
-            <div class="tile"><small>CPU</small><b id="cpu">18%</b><canvas id="gc"></canvas></div>
-            <div class="tile"><small>Memory</small><b id="ram">88%</b><canvas id="gr"></canvas></div>
-            <div class="tile"><small>GPU</small><b id="gpu">12%</b><canvas id="gg"></canvas></div>
+            <div class="tile"><small data-i="cpu">CPU</small><b id="cpu">18%</b><canvas id="gc"></canvas></div>
+            <div class="tile"><small data-i="mem">Memory</small><b id="ram">88%</b><canvas id="gr"></canvas></div>
+            <div class="tile"><small data-i="gpu">GPU</small><b id="gpu">12%</b><canvas id="gg"></canvas></div>
           </div>
           <div class="hero">
             <canvas id="ring" width="180" height="180" style="width:90px;height:90px"></canvas>
@@ -108,7 +118,7 @@
           </div>
           <div id="list"></div>
           <div class="toast" id="toast"></div>
-          <p class="note">Nothing ends until you click. Windows and security programs are protected.</p>
+          <p class="note" data-i="note">Nothing ends until you click. Windows and security programs are protected.</p>
         </div>
       </div>
     </div>
@@ -117,8 +127,8 @@
 
 <section>
   <div class="wrap">
-    <h2>What it does</h2>
-    <div class="grid">
+    <h2 data-i="featH">What it does</h2>
+    <div class="grid" data-i="feats">
       <div class="f"><h3>What's using your PC most, and why</h3><p>The top program for memory, CPU and graphics, explained in plain words, with what you can do about it.</p></div>
       <div class="f"><h3>Smart suggestions</h3><p>Finds programs running in the background or unused for a while (chat apps, launchers, cloud sync) and shows how much each one holds.</p></div>
       <div class="f"><h3>Safe by design</h3><p>Nothing ends without your click. Programs are asked to close first, so you can save your work. Windows and security software are always protected.</p></div>
@@ -131,36 +141,171 @@
 
 <section>
   <div class="wrap">
-    <h2>Install</h2>
-    <ol>
+    <h2 data-i="instH">Install</h2>
+    <ol data-i="inst">
       <li>Download <a href="https://github.com/chakibabderrezag2/pc-booster/releases/latest/download/PCBooster.exe">PCBooster.exe</a>. It's a single file with nothing to install.</li>
       <li>Double-click it. If Windows SmartScreen says "Windows protected your PC", click <b>More info</b> then <b>Run anyway</b>. The app isn't code-signed yet (signing has been requested).</li>
       <li>If <b>Smart App Control</b> is on, Windows blocks unsigned apps. Wait for the signed version, or run it from the source code (see the <a href="https://github.com/chakibabderrezag2/pc-booster#readme">README</a>).</li>
     </ol>
-    <p class="small">Every release is built by GitHub Actions from the public code and checked with tests, Bandit, pip-audit and CodeQL. <a href="https://github.com/chakibabderrezag2/pc-booster/releases">All releases</a></p>
+    <p class="small" data-i="ci">Every release is built by GitHub Actions from the public code and checked with tests, Bandit, pip-audit and CodeQL. <a href="https://github.com/chakibabderrezag2/pc-booster/releases">All releases</a></p>
   </div>
 </section>
 
-<footer><div class="wrap">PC Booster · MIT License · <a href="https://github.com/chakibabderrezag2/pc-booster">github.com/chakibabderrezag2/pc-booster</a></div></footer>
+<footer><div class="wrap" data-i="foot">PC Booster · MIT License · <a href="https://github.com/chakibabderrezag2/pc-booster">github.com/chakibabderrezag2/pc-booster</a></div></footer>
 
 <script>
+const GH = "https://github.com/chakibabderrezag2/pc-booster";
+const EXE = GH + "/releases/latest/download/PCBooster.exe";
+const L = {
+en: {
+  title: "PC Booster: see what slows your PC and end it safely",
+  desc: "Free Windows app that shows which programs use your memory, CPU and graphics card, explains why, and ends the ones you aren't using after you confirm.",
+  h1: "See what's slowing your PC,<br><span>and end it safely.</span>",
+  lead: "A free Windows app that shows which programs use your memory, CPU and graphics card, explains why in plain words, and ends the ones you aren't using, but only after you confirm.",
+  dl: "⬇ Download for Windows (.exe)", try: "▶ Try the demo", src: "Source code on GitHub",
+  meta: "Windows 10 and 11 · Free and open source (MIT) · English, Français, العربية · No account, no internet connection",
+  demoH: "Try it here",
+  demoP: "An interactive demo with sample data. Tick programs, then click <b>End selected</b>. The real app does this with the programs running on your PC.",
+  navHome: "Home", navProc: "Processes", navStart: "Startup apps", navBoost: "Boost", navAct: "Activity", navSet: "Settings",
+  cpu: "CPU", mem: "Memory", gpu: "GPU",
+  note: "Nothing ends until you click. Windows and security programs are protected.",
+  featH: "What it does",
+  feats: [
+    ["What's using your PC most, and why", "The top program for memory, CPU and graphics, explained in plain words, with what you can do about it."],
+    ["Smart suggestions", "Finds programs running in the background or unused for a while (chat apps, launchers, cloud sync) and shows how much each one holds."],
+    ["Safe by design", "Nothing ends without your click. Programs are asked to close first, so you can save your work. Windows and security software are always protected."],
+    ["Boost profiles", "One click before gaming, video editing, programming, streaming or studying ends the programs that get in the way."],
+    ["Startup apps", "Choose which programs start with Windows, with the same switch as Task Manager. Every change can be undone on the Activity page."],
+    ["Private", `No network connections, no data collection, no account. <a href="${GH}/blob/main/PRIVACY.md">Privacy policy</a>`]],
+  instH: "Install",
+  inst: [
+    `Download <a href="${EXE}">PCBooster.exe</a>. It's a single file with nothing to install.`,
+    `Double-click it. If Windows SmartScreen says "Windows protected your PC", click <b>More info</b> then <b>Run anyway</b>. The app isn't code-signed yet (signing has been requested).`,
+    `If <b>Smart App Control</b> is on, Windows blocks unsigned apps. Wait for the signed version, or run it from the source code (see the <a href="${GH}#readme">README</a>).`],
+  ci: `Every release is built by GitHub Actions from the public code and checked with tests, Bandit, pip-audit and CodeQL. <a href="${GH}/releases">All releases</a>`,
+  foot: `PC Booster · MIT License · <a href="${GH}">github.com/chakibabderrezag2/pc-booster</a>`,
+  why: ["Chat app that uses RAM even when minimized · Runs in the background", "Game launcher, not needed unless you play its games",
+        "Cloud sync that keeps running in the background", "Music app still loaded in the background · Not used for 2 h"],
+  head: s => `You can free about ${s} of memory`, good: "Your PC is in good shape",
+  sub: n => `${n} program${n > 1 ? "s are" : " is"} running in the background or haven't been used for a while.`,
+  none: "Nothing worth ending right now.",
+  end: "End selected", endN: (n, s) => `End selected (${n}) · ${s}`,
+  toast: (n, s) => `✓ Ended ${n} program${n > 1 ? "s" : ""} and freed about ${s} of memory.`,
+  gb: "GB", mb: "MB",
+},
+fr: {
+  title: "PC Booster : voyez ce qui ralentit votre PC et arrêtez-le en toute sécurité",
+  desc: "Application Windows gratuite qui montre quels programmes utilisent votre mémoire, votre processeur et votre carte graphique, explique pourquoi, et arrête ceux que vous n'utilisez pas après votre confirmation.",
+  h1: "Voyez ce qui ralentit votre PC,<br><span>et arrêtez-le en toute sécurité.</span>",
+  lead: "Une application Windows gratuite qui montre quels programmes utilisent votre mémoire, votre processeur et votre carte graphique, explique pourquoi avec des mots simples, et arrête ceux que vous n'utilisez pas, uniquement après votre confirmation.",
+  dl: "⬇ Télécharger pour Windows (.exe)", try: "▶ Essayer la démo", src: "Code source sur GitHub",
+  meta: "Windows 10 et 11 · Gratuit et open source (MIT) · English, Français, العربية · Sans compte, sans connexion Internet",
+  demoH: "Essayez-la ici",
+  demoP: "Une démo interactive avec des données d'exemple. Cochez des programmes, puis cliquez sur <b>Arrêter la sélection</b>. La vraie application fait de même avec les programmes qui tournent sur votre PC.",
+  navHome: "Accueil", navProc: "Processus", navStart: "Applications de démarrage", navBoost: "Boost", navAct: "Activité", navSet: "Paramètres",
+  cpu: "Processeur", mem: "Mémoire", gpu: "GPU",
+  note: "Rien ne s'arrête sans votre clic. Windows et les programmes de sécurité sont protégés.",
+  featH: "Ce qu'elle fait",
+  feats: [
+    ["Ce qui utilise le plus votre PC, et pourquoi", "Le programme qui consomme le plus de mémoire, de processeur et de GPU, expliqué simplement, avec ce que vous pouvez y faire."],
+    ["Suggestions intelligentes", "Repère les programmes en arrière-plan ou inutilisés depuis un moment (messageries, lanceurs, synchro cloud) et indique la mémoire occupée par chacun."],
+    ["Sûre par conception", "Rien ne s'arrête sans votre clic. Les programmes sont d'abord invités à se fermer, pour que vous puissiez enregistrer votre travail. Windows et les logiciels de sécurité sont toujours protégés."],
+    ["Profils Boost", "Un clic avant de jouer, monter une vidéo, programmer, streamer ou étudier arrête les programmes qui gênent."],
+    ["Applications de démarrage", "Choisissez les programmes qui démarrent avec Windows, avec le même réglage que le Gestionnaire des tâches. Chaque changement peut être annulé dans la page Activité."],
+    ["Confidentielle", `Aucune connexion réseau, aucune collecte de données, aucun compte. <a href="${GH}/blob/main/PRIVACY.md">Politique de confidentialité</a> (en anglais)`]],
+  instH: "Installation",
+  inst: [
+    `Téléchargez <a href="${EXE}">PCBooster.exe</a>. C'est un fichier unique, rien à installer.`,
+    `Double-cliquez dessus. Si Windows SmartScreen affiche « Windows a protégé votre ordinateur », cliquez sur <b>Informations complémentaires</b> puis sur <b>Exécuter quand même</b>. L'application n'est pas encore signée (la signature a été demandée).`,
+    `Si le <b>Contrôle intelligent des applications</b> est activé, Windows bloque les applications non signées. Attendez la version signée, ou lancez-la depuis le code source (voir le <a href="${GH}#readme">README</a>, en anglais).`],
+  ci: `Chaque version est compilée par GitHub Actions à partir du code public et vérifiée par des tests, Bandit, pip-audit et CodeQL. <a href="${GH}/releases">Toutes les versions</a>`,
+  foot: `PC Booster · Licence MIT · <a href="${GH}">github.com/chakibabderrezag2/pc-booster</a>`,
+  why: ["Messagerie qui utilise de la RAM même réduite · Tourne en arrière-plan", "Lanceur de jeux, inutile si vous ne jouez pas à ses jeux",
+        "Synchronisation cloud qui tourne en arrière-plan", "Application de musique encore chargée en arrière-plan · Inutilisée depuis 2 h"],
+  head: s => `Vous pouvez libérer environ ${s} de mémoire`, good: "Votre PC est en bonne forme",
+  sub: n => n > 1 ? `${n} programmes tournent en arrière-plan ou sont inutilisés depuis un moment.` : `1 programme tourne en arrière-plan ou est inutilisé depuis un moment.`,
+  none: "Rien à arrêter pour le moment.",
+  end: "Arrêter la sélection", endN: (n, s) => `Arrêter la sélection (${n}) · ${s}`,
+  toast: (n, s) => `✓ ${n} programme${n > 1 ? "s arrêtés" : " arrêté"}, environ ${s} de mémoire libérés.`,
+  gb: "Go", mb: "Mo",
+},
+ar: {
+  title: "PC Booster: اعرف ما يُبطئ حاسوبك وأنهِه بأمان",
+  desc: "تطبيق مجاني لنظام Windows يعرض البرامج التي تستهلك الذاكرة والمعالج ومعالج الرسوميات، ويشرح السبب، ويُنهي البرامج التي لا تستخدمها بعد تأكيدك.",
+  h1: "اعرف ما يُبطئ حاسوبك،<br><span>وأنهِه بأمان.</span>",
+  lead: "تطبيق مجاني لنظام Windows يعرض البرامج التي تستهلك الذاكرة والمعالج ومعالج الرسوميات، ويشرح السبب بكلمات بسيطة، ويُنهي البرامج التي لا تستخدمها، ولكن بعد تأكيدك فقط.",
+  dl: "⬇ تنزيل لنظام Windows ‏(.exe)", try: "▶ جرّب العرض التوضيحي", src: "الشيفرة المصدرية على GitHub",
+  meta: "Windows 10 و11 · مجاني ومفتوح المصدر (MIT) · English، Français، العربية · بلا حساب، وبلا اتصال بالإنترنت",
+  demoH: "جرّبه هنا",
+  demoP: "عرض توضيحي تفاعلي ببيانات تجريبية. حدّد البرامج ثم انقر <b>إنهاء المحدد</b>. يفعل التطبيق الحقيقي ذلك مع البرامج التي تعمل على حاسوبك.",
+  navHome: "الرئيسية", navProc: "العمليات", navStart: "تطبيقات بدء التشغيل", navBoost: "تسريع", navAct: "النشاط", navSet: "الإعدادات",
+  cpu: "المعالج", mem: "الذاكرة", gpu: "معالج الرسوميات",
+  note: "لا يُنهى أي شيء حتى تنقر. برامج Windows والحماية محمية.",
+  featH: "ماذا يفعل",
+  feats: [
+    ["ما الذي يستهلك حاسوبك أكثر، ولماذا", "البرنامج الأكثر استهلاكًا للذاكرة والمعالج ومعالج الرسوميات، مشروحًا بكلمات بسيطة، مع ما يمكنك فعله حياله."],
+    ["اقتراحات ذكية", "يجد البرامج التي تعمل في الخلفية أو لم تُستخدم منذ مدة (تطبيقات الدردشة، مشغّلات الألعاب، المزامنة السحابية) ويعرض مقدار الذاكرة التي يحجزها كل منها."],
+    ["آمن من الأساس", "لا يُنهى شيء دون نقرتك. يُطلب من البرامج الإغلاق أولًا لتتمكن من حفظ عملك. برامج Windows والحماية محمية دائمًا."],
+    ["ملفات تعريف التسريع", "نقرة واحدة قبل اللعب أو تحرير الفيديو أو البرمجة أو البث أو الدراسة تُنهي البرامج التي تعيقك."],
+    ["تطبيقات بدء التشغيل", "اختر البرامج التي تبدأ مع Windows، بنفس مفتاح «إدارة المهام». يمكن التراجع عن أي تغيير من صفحة النشاط."],
+    ["خصوصية تامة", `لا اتصالات بالشبكة، ولا جمع للبيانات، ولا حساب. <a href="${GH}/blob/main/PRIVACY.md">سياسة الخصوصية</a> (بالإنجليزية)`]],
+  instH: "التثبيت",
+  inst: [
+    `نزّل <a href="${EXE}">PCBooster.exe</a>. إنه ملف واحد لا يحتاج إلى تثبيت.`,
+    `انقر عليه نقرًا مزدوجًا. إذا ظهرت رسالة SmartScreen «Windows protected your PC»، فانقر <b>More info</b> ثم <b>Run anyway</b> (أو ما يقابلهما بلغة نظامك). التطبيق غير موقّع رقميًا بعد (تم طلب التوقيع).`,
+    `إذا كان <b>التحكم الذكي في التطبيقات</b> (Smart App Control) مفعّلًا، فإن Windows يحظر التطبيقات غير الموقّعة. انتظر النسخة الموقّعة، أو شغّله من الشيفرة المصدرية (راجع <a href="${GH}#readme">README</a> بالإنجليزية).`],
+  ci: `تُبنى كل إصدارة بواسطة GitHub Actions من الشيفرة العامة وتُفحص بالاختبارات وBandit وpip-audit وCodeQL. <a href="${GH}/releases">كل الإصدارات</a>`,
+  foot: `PC Booster · رخصة MIT · <a href="${GH}" dir="ltr">github.com/chakibabderrezag2/pc-booster</a>`,
+  why: ["تطبيق دردشة يستهلك الذاكرة حتى عند تصغيره · يعمل في الخلفية", "مشغّل ألعاب، غير ضروري إلا إذا كنت تلعب ألعابه",
+        "مزامنة سحابية تستمر في العمل في الخلفية", "تطبيق موسيقى لا يزال محمّلًا في الخلفية · غير مستخدم منذ ساعتين"],
+  head: s => `يمكنك تحرير حوالي ${s} من الذاكرة`, good: "حاسوبك في حالة جيدة",
+  sub: n => `عدد البرامج التي تعمل في الخلفية أو لم تُستخدم منذ مدة: ${n}.`,
+  none: "لا شيء يستحق الإنهاء الآن.",
+  end: "إنهاء المحدد", endN: (n, s) => `إنهاء المحدد (${n}) · ${s}`,
+  toast: (n, s) => `✓ عدد البرامج المُنهاة: ${n}، وتم تحرير حوالي ${s} من الذاكرة.`,
+  gb: "GB", mb: "MB",
+}};
+let lang = (() => {
+  try { const v = localStorage.getItem("pcb-lang"); if (L[v]) return v; } catch (e) {}
+  const n = (navigator.language || "en").slice(0, 2).toLowerCase();
+  return L[n] ? n : "en";
+})();
+let T = L[lang];
+function setLang(l) {
+  lang = l; T = L[l];
+  try { localStorage.setItem("pcb-lang", l); } catch (e) {}
+  const html = document.documentElement; html.lang = l; html.dir = l === "ar" ? "rtl" : "ltr";
+  document.title = T.title;
+  document.querySelector('meta[name=description]').content = T.desc;
+  document.querySelectorAll("[data-i]").forEach(el => {
+    const k = el.dataset.i, v = T[k];
+    if (k === "feats") el.innerHTML = v.map(([h, p]) => `<div class="f"><h3>${h}</h3><p>${p}</p></div>`).join("");
+    else if (k === "inst") el.innerHTML = v.map(x => `<li>${x}</li>`).join("");
+    else el.innerHTML = v;
+  });
+  document.querySelectorAll(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  render(); showToast();
+}
+document.querySelectorAll(".langs button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 const progs = [
-  { n:"Discord", c:"#5865f2", t:"D", mb:610, why:"Chat app that uses RAM even when minimized · Runs in the background" },
-  { n:"Steam", c:"#1b2838", t:"S", mb:840, why:"Game launcher, not needed unless you play its games" },
-  { n:"OneDrive", c:"#0f6cbd", t:"O", mb:150, why:"Cloud sync that keeps running in the background" },
-  { n:"Spotify", c:"#1db954", t:"♪", mb:720, why:"Music app still loaded in the background · Not used for 2 h" },
+  { n:"Discord", c:"#5865f2", t:"D", mb:610 },
+  { n:"Steam", c:"#1b2838", t:"S", mb:840 },
+  { n:"OneDrive", c:"#0f6cbd", t:"O", mb:150 },
+  { n:"Spotify", c:"#1db954", t:"♪", mb:720 },
 ];
 const TOTAL = 8192;
 let used = 7210, shown = used;
 const list = document.getElementById("list");
-const fmt = mb => mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : mb + " MB";
+// sizes stay left-to-right inside Arabic text (LRI ... PDI)
+const fmt = mb => "\u2066" + (mb >= 1024 ? (mb / 1024).toFixed(1).replace(".", lang === "fr" ? "," : ".") + "\u00a0" + T.gb : mb + "\u00a0" + T.mb) + "\u2069";
 function render() {
   list.innerHTML = "";
   progs.forEach((p, i) => {
+    if (p.gone) return;
     const r = document.createElement("label"); r.className = "row"; r.id = "r" + i;
-    r.innerHTML = `<input type="checkbox" checked><span class="ic" style="background:${p.c}">${p.t}</span>
-      <span><b>${p.n}</b><br><span class="why">${p.why}</span></span><span class="mb">${fmt(p.mb)}</span>`;
-    r.querySelector("input").onchange = header;
+    r.innerHTML = `<input type="checkbox"${p.off ? "" : " checked"}><span class="ic" style="background:${p.c}">${p.t}</span>
+      <span><b>${p.n}</b><br><span class="why">${T.why[i]}</span></span><span class="mb" dir="ltr">${fmt(p.mb)}</span>`;
+    r.querySelector("input").onchange = e => { p.off = !e.target.checked; header(); };
     list.appendChild(r);
   });
   header();
@@ -169,19 +314,23 @@ function selected() { return progs.map((p, i) => [p, document.querySelector(`#r$
 function header() {
   const left = progs.filter(p => !p.gone), sel = selected(), mb = sel.reduce((a, [p]) => a + p.mb, 0);
   const all = left.reduce((a, p) => a + p.mb, 0);
-  document.getElementById("head").textContent = left.length ? `You can free about ${fmt(all)} of memory` : "Your PC is in good shape";
-  document.getElementById("sub").textContent = left.length ? `${left.length} programs are running in the background or haven't been used for a while.` : "Nothing worth ending right now.";
+  document.getElementById("head").textContent = left.length ? T.head(fmt(all)) : T.good;
+  document.getElementById("sub").textContent = left.length ? T.sub(left.length) : T.none;
   const b = document.getElementById("end"); b.disabled = !sel.length;
-  b.textContent = sel.length ? `End selected (${sel.length}) · ${fmt(mb)}` : "End selected";
+  b.textContent = sel.length ? T.endN(sel.length, fmt(mb)) : T.end;
 }
+let lastToast = null;
 document.getElementById("end").onclick = () => {
   const sel = selected(); let freed = 0;
   sel.forEach(([p]) => { p.gone = true; freed += p.mb; document.getElementById("r" + progs.indexOf(p)).classList.add("gone"); });
-  setTimeout(() => { sel.forEach(([p]) => document.getElementById("r" + progs.indexOf(p)).remove()); header(); }, 380);
+  setTimeout(() => { sel.forEach(([p]) => { const r = document.getElementById("r" + progs.indexOf(p)); if (r) r.remove(); }); header(); }, 380);
   used -= freed;
-  const t = document.getElementById("toast"); t.style.display = "block";
-  t.textContent = `✓ Ended ${sel.length} program${sel.length > 1 ? "s" : ""} and freed about ${fmt(freed)} of memory.`;
+  lastToast = [sel.length, freed]; showToast();
 };
+function showToast() {
+  const t = document.getElementById("toast"); if (!lastToast) { t.style.display = "none"; return; }
+  t.style.display = "block"; t.textContent = T.toast(lastToast[0], fmt(lastToast[1]));
+}
 // 3D-looking memory ring, same style as the app
 const ring = document.getElementById("ring"), rc = ring.getContext("2d");
 function drawRing(v) {
@@ -196,7 +345,7 @@ function drawRing(v) {
   rc.strokeStyle = g || col; rc.lineCap = "round"; rc.beginPath(); rc.arc(c, c, R, -Math.PI / 2, -Math.PI / 2 + v / 100 * 2 * Math.PI); rc.stroke();
   rc.lineWidth = 6; rc.strokeStyle = "#ffffff3a"; rc.beginPath(); rc.arc(c, c, R + 5, Math.PI * 1.15, Math.PI * 1.85); rc.stroke();
   rc.fillStyle = "#fff"; rc.font = "600 38px Segoe UI, sans-serif"; rc.textAlign = "center"; rc.fillText(Math.round(v) + "%", c, c + 8);
-  rc.fillStyle = "#c5c5c5"; rc.font = "19px Segoe UI, sans-serif"; rc.fillText("Memory", c, c + 34);
+  rc.fillStyle = "#c5c5c5"; rc.font = "19px Segoe UI, sans-serif"; rc.fillText(T.mem, c, c + 34);
 }
 // live graphs (sample data)
 const hist = { gc: [], gr: [], gg: [] }, colors = { gc: "#60cdff", gr: "#b38cff", gg: "#6ccb5f" };
@@ -215,7 +364,7 @@ function tick() {
   graph("gc", cpu); graph("gr", ram); graph("gg", gpu);
 }
 function animate() { shown += (used / TOTAL * 100 - shown) * 0.08; drawRing(shown); requestAnimationFrame(animate); }
-shown = used / TOTAL * 100; render(); tick(); setInterval(tick, 1500); animate();
+shown = used / TOTAL * 100; setLang(lang); tick(); setInterval(tick, 1500); animate();
 </script>
 </body>
 </html>
