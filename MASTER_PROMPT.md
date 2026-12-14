@@ -140,7 +140,7 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - CPU with window open measured 0.6-1% (same range as before), ~113 MB RAM.
 
 ## Next session: to do
-1. Ask the user (or a native speaker) to proofread the French and Arabic text in pcbooster/data/i18n/.
+1. ~~Proofread French and Arabic~~ done in session 3 (24 FR / 37 AR fixes); a native speaker should still confirm.
 2. Store screenshots: take them from the msix-test artifact (clean machine), at least 1366x768; add FR/AR variants for the Store listing in those languages.
 3. Translate store/LISTING.md into French and Arabic for the Store listing.
 4. Optional: VirusTotal hash lookup of the v1.2.0 exe (user gave OK).
