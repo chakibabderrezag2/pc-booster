@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--work", default=str(ROOT / "build"))
     ap.add_argument("--dist", default=str(ROOT / "dist"))
     a = ap.parse_args()
-    work = Path(a.work)
+    work = Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     parts = [int(x) for x in __version__.split(".")] + [0] * 4
     vfile = work / "version_info.txt"
@@ -43,7 +43,7 @@ def main():
            "--name", "PCBooster", "--icon", str(ROOT / "assets" / "pcbooster.ico"),
            "--version-file", str(vfile),
            "--add-data", f"{ROOT / 'pcbooster' / 'data'};pcbooster/data",
-           "--workpath", str(work), "--distpath", a.dist, "--specpath", str(work), str(ROOT / "run.py")]
+           "--workpath", str(work), "--distpath", str(Path(a.dist).resolve()), "--specpath", str(work), str(ROOT / "run.py")]
     print("PC Booster", __version__)
     sys.exit(subprocess.call(cmd))  # nosec B603 - no user input, no shell
 
