@@ -3,6 +3,7 @@
     python build.py [--work DIR] [--dist DIR]
 """
 import argparse
+import importlib.util
 import subprocess  # nosec B404 - runs PyInstaller with a fixed argument list
 import sys
 from pathlib import Path
@@ -43,6 +44,7 @@ def main():
            "--name", "PCBooster", "--icon", str(ROOT / "assets" / "pcbooster.ico"),
            "--version-file", str(vfile),
            "--add-data", f"{ROOT / 'pcbooster' / 'data'};pcbooster/data",
+           *(["--collect-submodules", "winrt"] if importlib.util.find_spec("winrt") else []),
            "--workpath", str(work), "--distpath", str(Path(a.dist).resolve()), "--specpath", str(work), str(ROOT / "run.py")]
     print("PC Booster", __version__)
     sys.exit(subprocess.call(cmd))  # nosec B603 - no user input, no shell

@@ -42,3 +42,17 @@ def set_startup_task(on: bool) -> bool:
         return False
     except Exception:  # noqa: BLE001
         return False
+
+
+def selftest() -> dict:
+    """Checks used by the CI install test (PCBooster.exe --selftest OUT.json)."""
+    out: dict = {"packaged": is_packaged()}
+    try:
+        task, asyncio = _task()
+        out["startup_task_state"] = int(task.state)
+        out["startup_task_enable_result"] = int(asyncio.run(task.request_enable_async()))
+        task.disable()
+        out["startup_task_after_disable"] = int(task.state)
+    except Exception as e:  # noqa: BLE001
+        out["startup_task_error"] = f"{type(e).__name__}: {e}"
+    return out

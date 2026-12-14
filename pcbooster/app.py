@@ -25,8 +25,32 @@ def _ping_existing(msg: bytes) -> bool:
     return True
 
 
+def _selftest(path: str) -> int:
+    """Non-GUI checks for the automated install test: packaging, StartupTask, one data snapshot."""
+    import json
+    import time
+
+    from . import __version__
+    from .core import packaged
+    from .core.collector import Collector
+    out = {"version": __version__, **packaged.selftest()}
+    try:
+        c = Collector(Config())
+        c.collect()
+        time.sleep(1)
+        s = c.collect()
+        out.update(groups=len(s.groups), ram_percent=round(s.ram_percent), gpu_available=s.gpu_available)
+    except Exception as e:  # noqa: BLE001
+        out["collector_error"] = f"{type(e).__name__}: {e}"
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
+    return 0
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv if argv is None else argv)
+    if "--selftest" in argv:
+        return _selftest(argv[argv.index("--selftest") + 1])
     try:
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("PCBooster.App")
     except Exception:  # nosec B110 - cosmetic (taskbar grouping) only
