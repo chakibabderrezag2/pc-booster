@@ -30,8 +30,15 @@ jobs:
           pip install -r requirements.txt -r requirements-store.txt bandit pip-audit
           # PyInstaller with a bootloader compiled here from source (MSVC on the runner) instead of the
           # prebuilt one that malware also uses: antivirus machine-learning flags it far less often.
-          $env:PYINSTALLER_COMPILE_BOOTLOADER = "1"
-          pip install --no-binary pyinstaller pyinstaller
+          pip download --no-binary :all: --no-deps pyinstaller -d pyi-src
+          tar -xzf (Get-ChildItem pyi-src/pyinstaller-*.tar.gz).FullName -C pyi-src
+          $src = (Get-ChildItem pyi-src -Directory | Select-Object -First 1).FullName
+          Push-Location "$src/bootloader"
+          python ./waf all --target-arch=64bit
+          if ($LASTEXITCODE -ne 0) { throw "bootloader build failed" }
+          Pop-Location
+          pip install $src
+          python -c "import PyInstaller, pathlib, time; b = pathlib.Path(PyInstaller.__file__).parent / 'bootloader/Windows-64bit-intel/runw.exe'; print('bootloader', b, time.ctime(b.stat().st_mtime))"
 
       - name: Tests
         run: python -m pytest -q tests
