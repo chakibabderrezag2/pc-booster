@@ -40,7 +40,7 @@ def main():
     parts = [int(x) for x in __version__.split(".")] + [0] * 4
     vfile = work / "version_info.txt"
     vfile.write_text(VERSION_INFO.format(t=", ".join(map(str, parts[:4])), v=__version__), encoding="utf-8")
-    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed",
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile", "--windowed", "--noupx",
            "--name", "PCBooster", "--icon", str(ROOT / "assets" / "pcbooster.ico"),
            "--version-file", str(vfile),
            "--add-data", f"{ROOT / 'pcbooster' / 'data'};pcbooster/data",
