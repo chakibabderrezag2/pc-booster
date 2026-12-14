@@ -164,7 +164,7 @@ def test_top_users_explains_biggest():
     from types import SimpleNamespace as NS
     from pcbooster.core.insight import top_users
     mk = lambda key, **kw: NS(**{**dict(key=key, name=key, display=key, exe="", ram=0, cpu=0.0, gpu=0.0, gpu_mem=0,
-                                       count=1, has_window=False, is_foreground=False, protected=None,
+                                       count=1, pids=[], has_window=False, is_foreground=False, protected=None,
                                        suggested=False), **kw})
     snap = NS(ram_total=8 * 2**30, gpu_available=True, groups=[
         mk("chrome.exe", ram=2 * 2**30, count=20, has_window=True),

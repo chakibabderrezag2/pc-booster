@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout,
                                QWidget)
 
 from ..core.config import load_known_hogs
@@ -104,6 +104,8 @@ class TopRow(QFrame):
         self.why.setStyleSheet("font-size: 9pt;")
         self.advice = muted("", wrap=True)
         self.advice.setStyleSheet("font-size: 9pt;")
+        for lb in (self.why, self.advice):
+            lb.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.MinimumExpanding)
         mid.addWidget(self.name)
         mid.addWidget(self.why)
         mid.addWidget(self.advice)

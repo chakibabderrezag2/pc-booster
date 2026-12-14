@@ -237,12 +237,11 @@ def section(text: str) -> QLabel:
 
 
 def glyph_label(ch: str, px: int = 16, color: str | None = None) -> QLabel:
-    lb = QLabel(ch)
-    lb.setFont(theme.glyph_font(px))
+    # Drawn as a picture: a style sheet on the label would replace the icon font with the text font.
+    lb = QLabel()
+    lb.setPixmap(theme.glyph_icon(ch, color or theme.TEXT, px).pixmap(px, px))
     lb.setFixedWidth(px + 8)
     lb.setAlignment(Qt.AlignCenter)
-    if color:
-        lb.setStyleSheet(f"color: {color};")
     return lb
 
 

@@ -1,6 +1,7 @@
 """'What is using my PC the most, and why': the top program for memory, CPU and GPU, explained in plain words."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 from .suggest import fmt_bytes
@@ -84,7 +85,8 @@ def _advice(g, hogs: dict[str, str]) -> str:
 
 def top_users(snap, hogs: dict[str, str] | None = None) -> list[TopUser]:
     hogs = hogs or {}
-    groups = [g for g in snap.groups if g.key not in ("system idle process", "idle")]
+    me = os.getpid()
+    groups = [g for g in snap.groups if g.key not in ("system idle process", "idle") and me not in g.pids]
     out: list[TopUser] = []
     if groups:
         g = max(groups, key=lambda x: x.ram)
