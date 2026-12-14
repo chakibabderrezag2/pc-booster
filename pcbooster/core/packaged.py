@@ -17,10 +17,20 @@ def is_packaged() -> bool:
         return False
 
 
+class _Run:
+    """Run a WinRT async operation to completion (asyncio.run needs a coroutine, not the operation itself)."""
+    @staticmethod
+    def run(op):
+        import asyncio
+
+        async def wait():
+            return await op
+        return asyncio.run(wait())
+
+
 def _task():
-    import asyncio
     from winrt.windows.applicationmodel import StartupTask  # only shipped/needed in the Store build
-    return asyncio.run(StartupTask.get_async(TASK_ID)), asyncio
+    return _Run.run(StartupTask.get_async(TASK_ID)), _Run
 
 
 def get_startup_task_enabled() -> bool:
