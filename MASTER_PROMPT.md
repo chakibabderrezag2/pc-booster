@@ -133,3 +133,15 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 3. Test the MSIX: msix-test workflow. Proven on v1.1.0: install, run, Startup page hidden, uninstall clean. Proven on the 7c4b114 build: --selftest packaged=true, StartupTask enable/disable works (after fixing WinRT await). Store screenshots come from that run (clean machine).
 4. Optional VirusTotal hash lookup / upload (user gave OK).
 5. User's own steps (see SIGNING_AND_STORE.md): GitHub 2FA, SignPath application, Microsoft Store developer account (check Algeria), then set repo variables STORE_IDENTITY_NAME / STORE_PUBLISHER / STORE_PUBLISHER_NAME from Partner Center.
+
+## Status at end of session 2 (2026-12-14)
+- Released v1.2.0 (exe + msix): EN/FR/AR with RTL, 3D memory gauge, gradients, page transitions, "Using your PC the most" card.
+- msix-test proves on a clean machine: install, run, packaged=true, StartupTask on/off, Startup page hidden, clean uninstall.
+- CPU with window open measured 0.6-1% (same range as before), ~113 MB RAM.
+
+## Next session: to do
+1. Ask the user (or a native speaker) to proofread the French and Arabic text in pcbooster/data/i18n/.
+2. Store screenshots: take them from the msix-test artifact (clean machine), at least 1366x768; add FR/AR variants for the Store listing in those languages.
+3. Translate store/LISTING.md into French and Arabic for the Store listing.
+4. Optional: VirusTotal hash lookup of the v1.2.0 exe (user gave OK).
+5. User's own steps: GitHub 2FA, SignPath application, Microsoft Store developer account (see SIGNING_AND_STORE.md).
