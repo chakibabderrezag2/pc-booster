@@ -1,0 +1,103 @@
+# Master Prompt: PC Booster
+
+## Role
+You are a senior Python / Windows desktop engineer and product designer building PC Booster, a Windows 11 desktop app for one home user who wants their PC to run as fast as possible.
+
+## Goal
+PC Booster shows everything running on the PC with live RAM, CPU and GPU use, works out which programs the user is probably not using, and explains why. The user stops them with one click, so RAM, CPU and GPU are freed for what they actually use. Windows and system processes are protected and can never be stopped.
+
+## Users and main use cases
+- A home or gaming PC user wants to see what eats their RAM/GPU so they can understand why the PC is slow.
+- They want a list of "safe to stop" programs, each with a reason, so they can free resources without breaking Windows.
+- They want to turn off startup apps so the PC boots faster and starts with more free RAM.
+- They want a "Gaming" Boost profile so one click (plus a confirm) stops their usual background apps before playing.
+- They want a tray alert when RAM stays high, so they can act without keeping the window open.
+
+## Platforms
+Windows 10/11 (64-bit) only.
+
+## Features
+### Must have (v1)
+1. **Live system overview**: header gauges for total RAM %, CPU %, and GPU % (plus used / total GB), refreshed every 2 s. Done when: the numbers roughly match Task Manager.
+2. **Process list**: running apps grouped by program (e.g. all `chrome.exe` together), with name, icon if available, RAM (MB), CPU %, GPU %, GPU memory, whether it has a visible window, and the last time it was in the foreground. Sortable, searchable. Done when: it lists the same programs as Task Manager's Processes tab and sorting by RAM works.
+3. **Smart "Can be stopped" suggestions**: a score from these signals: no visible window, high RAM/CPU/GPU, not in the foreground for over 30 minutes (tracked while PC Booster runs), and a built-in list of known background hogs (updaters, launchers, helpers, telemetry, overlays). Each suggestion shows plain-English reasons and the estimated RAM it frees. Done when: background-only heavy apps show up with reasons, and the foreground app never does.
+4. **Safe stop**: Stop (polite close first, then terminate after 5 s) for one program or a selection, always after a confirm. A protected list (system, Windows shell, drivers, security software, PC Booster itself, anything running as SYSTEM or another user) is never shown as stoppable, and the Stop button is disabled for it. Shows "Freed ~X MB" afterwards. Done when: stopping Notepad works, and `explorer.exe`, `csrss.exe`, `svchost.exe` and `MsMpEng.exe` cannot be stopped.
+5. **Startup apps**: list startup entries (HKCU/HKLM `Run` keys and the user/common Startup folders) with enable/disable that uses Windows' own `StartupApproved` flags, the same way Task Manager does, so it can be undone. HKLM entries need admin; show a hint if not elevated. Done when: disabling an entry here shows it as disabled in Task Manager's Startup tab, and re-enabling restores it.
+6. **Boost profiles**: create, edit and delete named profiles (a list of program names). "Apply" shows which of them are running and how much RAM they use, then stops them after a confirm. Ships with an editable "Gaming" profile. Done when: applying a profile with two running apps stops both after the confirm.
+7. **Tray + alerts**: closing the window minimizes to the tray (Quit from the tray menu). When RAM stays above 85% (configurable) for 60 s, show a Windows notification with the top suggestions, at most once every 10 minutes. Never stops anything automatically. Done when: lowering the threshold in settings triggers a notification.
+8. **"Always keep" list**: the user can mark any program as "keep", so it is never suggested. Done when: a kept program disappears from the suggestions.
+
+### Later (not now)
+- Windows services management
+- Arabic / RTL, light theme
+- History charts of RAM/GPU over time
+- Automatic rules that stop apps without asking
+
+## Screens / pages
+- **Main window, sidebar navigation** with a header of RAM / CPU / GPU gauges always visible.
+  - **Dashboard**: gauges, a "Suggestions" card list (program, reasons, RAM it frees, Stop button), and a "Stop all suggested" button with a confirm.
+  - **Processes**: sortable, searchable table with a right-click menu (Stop, Keep, Add to profile, Open file location).
+  - **Startup**: table of startup entries with on/off toggles, source (registry or folder) and publisher if available.
+  - **Boost**: profile list, editor, and an Apply button.
+  - **Settings**: alert threshold, refresh interval, idle minutes, start with Windows (on/off), keep list management.
+- **Confirm dialog**: lists exactly what will be stopped and the estimated RAM freed.
+- **Tray menu**: Open, Quick suggestions, Apply profile ▸, Quit.
+
+## Data
+- **Settings** (`%APPDATA%\PCBooster\settings.json`): threshold, intervals, idle minutes, start with Windows.
+- **Keep list** (same file): program executable names.
+- **Profiles** (`%APPDATA%\PCBooster\profiles.json`): `{name, programs: [exe names]}`.
+- **Foreground history** (in memory only, plus `last_seen.json` for persistence): exe name → last time in the foreground.
+- **Known hogs and protected lists**: JSON files shipped with the app (`data/known_hogs.json`, `data/protected.json`).
+
+## Tech stack
+- **Python 3.11** (installed on the PC): the user chose Python.
+- **PySide6 (Qt 6)**: a modern dark UI, a fast table model for hundreds of rows, and built-in tray icon and notifications.
+- **psutil**: processes, RAM, CPU, process tree, terminate/kill.
+- **pywin32**: visible windows and foreground tracking (`win32gui`), per-process GPU via PDH counters (`GPU Engine`, `GPU Process Memory`), registry access, process icons.
+- **pytest**: unit tests for the scoring, the protection rules and startup parsing.
+- Project layout: `pcbooster/` package (`core/` logic without any UI, `ui/` Qt), `run.py`, `requirements.txt`, a `.venv` virtual environment.
+
+## Skills
+None installed: no catalog skill fits Python + PySide6 (decided with the user on 2026-12-14).
+
+## Design direction
+Dark gamer style: background `#0f1117`, cards `#181b24`, accent electric cyan `#22d3ee` with violet `#8b5cf6` for highlights, green / amber / red for gauge levels. Rounded cards (10 px), a Segoe UI Variable font, and circular gauges in the header. Smooth but light: no heavy animations. English only, left to right.
+
+## Quality bar
+- **Safety first**: never stop protected, system or other-user processes; always confirm; polite close before kill.
+- **Performance**: PC Booster itself under ~150 MB RAM and under 2% CPU at idle; data collection runs on a worker thread so the UI never freezes.
+- **Permissions**: runs without admin; features that need admin (HKLM startup, elevated processes) are shown as locked, with a "Restart as admin" button.
+- **Errors**: access-denied and vanished processes are handled quietly, never crash the app.
+- **Window**: minimum 1000×650, resizable, keyboard navigation in the tables.
+
+## Out of scope
+- Windows services, registry "cleaners", deleting files, driver or overclock tweaks
+- Anything that changes system settings other than startup toggles
+- Cloud, accounts, telemetry
+
+## Assumptions
+- GPU per-process data comes from Windows performance counters; if they are unavailable, the GPU columns show "n/a" and the app still works.
+- "Not used" idle time is only known for the time PC Booster has been running; before that, the app relies on the window, resource and known-hog signals.
+- Single user; settings stored locally in `%APPDATA%`.
+- Packaged as a single `PCBooster.exe` (PyInstaller) and published (2026-12-14, user decision): public GitHub repo `pc-booster` + GitHub Release. MIT license (default chosen).
+
+## Build plan
+- [x] M1: project setup (venv, deps, package layout), dark main window with sidebar and live RAM/CPU/GPU header gauges
+- [x] M2: process collector (grouped by program, RAM/CPU/GPU, windows, foreground tracking) + Processes page
+- [x] M3: protection rules + safe stop + confirm dialog + "Freed X MB"
+- [x] M4: suggestion scoring + Dashboard suggestions + keep list
+- [x] M5: Startup page (read, enable/disable via StartupApproved)
+- [x] M6: Boost profiles
+- [x] M7: tray icon, high-RAM alerts, Settings page
+- [x] M8: polish, tests, README, run.bat
+- [ ] M9: PyInstaller .exe, security scans (Bandit, pip-audit, Defender), publish to GitHub, performance test of the released .exe
+
+## Definition of done
+- `run.bat` opens the app; the gauges match Task Manager within a few %.
+- Suggestions show background apps with reasons; the foreground app and protected processes never appear.
+- Stopping a test app (Notepad) works and frees RAM; system processes cannot be stopped.
+- Toggling a startup entry is reflected in Task Manager's Startup tab.
+- Applying a Boost profile stops its running apps after a confirm.
+- The tray alert fires when the threshold is crossed.
+- `pytest` passes.
