@@ -155,3 +155,4 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - Waiting: Microsoft and SecureAge false-positive answers for v1.2.0.
 - GitHub 2FA is on (authenticator app, GitHub Mobile, SMS). SignPath Foundation application submitted 2026-12-14 (honest reputation: new project, 0 stars, ~11 downloads, so it may be refused or deferred). When approved: add SIGNPATH_* variables/secret (SIGNING_AND_STORE.md step 3), then release v1.2.2.
 - If SignPath declines: build reputation (stars, downloads, posts), reapply; meanwhile Microsoft Store account (removes warnings too).
+- Microsoft Store developer account created 2026-12-14 (individual). Product reserved; identity in repo variables STORE_IDENTITY_NAME / STORE_PUBLISHER / STORE_PUBLISHER_NAME. The reserved name is "PCBoosterby" ("PC Booster" was taken); user is reserving a clearer display name, then set repo variable STORE_DISPLAY_NAME to it exactly (manifest DisplayName comes from it).

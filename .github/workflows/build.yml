@@ -64,6 +64,7 @@ jobs:
           ID_NAME: ${{ vars.STORE_IDENTITY_NAME || 'chakibabderrezag2.PCBooster' }}
           PUBLISHER: ${{ vars.STORE_PUBLISHER || 'CN=chakibabderrezag2' }}
           PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME || 'chakibabderrezag2' }}
+          DISPLAY_NAME: ${{ vars.STORE_DISPLAY_NAME || 'PC Booster' }}
         run: |
           $mk = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
           if (-not $mk) { throw "makeappx.exe not found on runner" }
@@ -73,7 +74,7 @@ jobs:
           python store/make_assets.py msix/Assets
           (Get-Content store/AppxManifest.xml -Raw) `
             -replace '__IDENTITY_NAME__', $env:ID_NAME -replace '__PUBLISHER__', $env:PUBLISHER `
-            -replace '__PUBLISHER_NAME__', $env:PUBLISHER_NAME -replace '__VERSION__', $ver |
+            -replace '__PUBLISHER_NAME__', $env:PUBLISHER_NAME -replace '__DISPLAY_NAME__', $env:DISPLAY_NAME -replace '__VERSION__', $ver |
             Set-Content msix/AppxManifest.xml -Encoding utf8
           & $mk pack /d msix /p dist/PCBooster.msix /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
