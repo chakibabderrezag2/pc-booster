@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to test
-        default: v1.1.0
+        description: "Release tag to test (empty = newest successful build on main)"
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   test:
@@ -31,7 +32,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "${{ inputs.tag }}" -p PCBooster.msix
+          if ("${{ inputs.tag }}") { gh release download "${{ inputs.tag }}" -p PCBooster.msix }
+          else {
+            $id = gh run list -w build -b main -s success -L 1 --json databaseId --jq '.[0].databaseId'
+            "Testing build run $id"
+            gh run download $id -n PCBooster-msix
+          }
           $sdk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64" -Directory | Sort-Object FullName | Select-Object -Last 1
           New-Item -ItemType Directory -Force x | Out-Null
           & "$sdk\makeappx.exe" unpack /p PCBooster.msix /d x /o | Out-Null

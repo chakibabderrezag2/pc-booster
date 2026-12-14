@@ -62,6 +62,7 @@ Windows 10/11 (64-bit) only.
 None installed: no catalog skill fits Python + PySide6 (decided with the user on 2026-12-14).
 
 ## Design direction
+- Session 2 update: add tasteful motion, richer accent-based gradients, a few 3D-looking elements (painted, not real 3D), and English/French/Arabic with right-to-left layout for Arabic.
 UPDATED 2026-12-14 (user): must look like a real, native Windows 11 utility, not AI-generated: Fluent-style dark surfaces (#202020/#2b2b2b), Windows accent color, Segoe Fluent Icons, no gradients or emoji, Task-Manager-like live graphs, more interactive (details pane, hover, click-through, animations).
 Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electric cyan `#22d3ee` with violet `#8b5cf6` for highlights, green / amber / red for gauge levels. Rounded cards (10 px), a Segoe UI Variable font, and circular gauges in the header. Smooth but light: no heavy animations. English only, left to right.
 
@@ -111,6 +112,13 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 
 - [x] M16 (session 2): Home card "Using your PC the most": top memory/CPU/GPU program, plain-language why (core/insight.py), advice; merged when one program tops several
 
+- [ ] M17 (session 2, user request): app gets motion, richer colors, English/French/Arabic (RTL), 3D look.
+  - i18n: pcbooster/i18n.py tr("English", **kw), English text is the key; data/i18n/fr.json, ar.json; Qt qtbase translations; language in Settings (Auto/EN/FR/AR), applied on restart; RTL for Arabic; paths/commands stay LTR; test checks every tr() key exists in both files with same placeholders
+  - Motion only on events (150-250 ms), none while idle; respect Windows "Animation effects" off; page change = snapshot of old page sliding/fading (mirrored in RTL)
+  - 3D with QPainter only (no Qt3D): shaded memory ring gauge on Home, painted card shadows, hover lift
+  - Colors: gradients from the system accent, text contrast >= 4.5:1, CPU/RAM/GPU colors unchanged
+  - Keep CPU ~0.5% open / ~0.04% in tray. Release as 1.2.0.
+
 ## Status at end of session 1 (2026-12-14)
 - Repo: https://github.com/chakibabderrezag2/pc-booster (public). Releases: v1.0.0 (unsigned .exe). v1.1.0 code is on main but NOT released yet.
 - CI (.github/workflows/build.yml) passes: tests, Bandit, pip-audit, PyInstaller .exe, MSIX (.msix) build; SignPath step waits for repo variables.
@@ -122,6 +130,6 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 ## Next session: to do
 1. ~~Tag and release v1.1.0~~ done (session 2, with the "Using your PC the most" card).
 2. ~~Store listing text~~ done: store/LISTING.md (screenshots still needed, without personal paths).
-3. ~~Test the MSIX~~ done: msix-test workflow (install, run, Startup page hidden, uninstall clean). Store screenshots come from that run (clean machine).
+3. Test the MSIX: msix-test workflow. Proven on v1.1.0: install, run, Startup page hidden, uninstall clean. Still to prove on a newer build: --selftest (StartupTask + winrt bundled). Store screenshots come from that run (clean machine).
 4. Optional VirusTotal hash lookup / upload (user gave OK).
 5. User's own steps (see SIGNING_AND_STORE.md): GitHub 2FA, SignPath application, Microsoft Store developer account (check Algeria), then set repo variables STORE_IDENTITY_NAME / STORE_PUBLISHER / STORE_PUBLISHER_NAME from Partner Center.
