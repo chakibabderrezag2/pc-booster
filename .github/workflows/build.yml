@@ -46,7 +46,7 @@ jobs:
 
       - name: Upload unsigned artifact
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PCBooster-unsigned
           path: dist/PCBooster.exe
@@ -72,7 +72,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
 
       - name: Upload Store package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PCBooster-msix
           path: dist/PCBooster.msix
