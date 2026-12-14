@@ -158,3 +158,21 @@ def test_activity_log_roundtrip(tmp_path):
     again = ActivityLog(tmp_path)
     assert [x.name for x in again.entries] == ["Discord", "OneDrive"]
     assert again.entries[1].undone and not again.entries[1].can_undo
+
+
+def test_top_users_explains_biggest():
+    from types import SimpleNamespace as NS
+    from pcbooster.core.insight import top_users
+    mk = lambda key, **kw: NS(**{**dict(key=key, name=key, display=key, exe="", ram=0, cpu=0.0, gpu=0.0, gpu_mem=0,
+                                       count=1, has_window=False, is_foreground=False, protected=None,
+                                       suggested=False), **kw})
+    snap = NS(ram_total=8 * 2**30, gpu_available=True, groups=[
+        mk("chrome.exe", ram=2 * 2**30, count=20, has_window=True),
+        mk("msmpeng.exe", cpu=30.0, protected="security"),
+        mk("game.exe", gpu=80.0, is_foreground=True, has_window=True),
+        mk("system idle process", cpu=90.0)])
+    tops = {t.kind: t for t in top_users(snap)}
+    assert tops["memory"].group.key == "chrome.exe" and "25% of memory" in tops["memory"].value
+    assert "tab" in tops["memory"].why
+    assert tops["cpu"].group.key == "msmpeng.exe" and "won't end" in tops["cpu"].advice
+    assert tops["gpu"].group.key == "game.exe" and "using" in tops["gpu"].advice

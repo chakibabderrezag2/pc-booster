@@ -5,6 +5,8 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout,
                                QWidget)
 
+from ..core.config import load_known_hogs
+from ..core.insight import merged, top_users
 from ..core.suggest import fmt_bytes
 from . import theme
 from .widgets import card, glyph_label, icon_button, muted, secondary, section, title
@@ -70,6 +72,68 @@ class SuggestionRow(QFrame):
         self.setToolTip(f"{g.name}\n{g.exe}\nClick for details")
 
 
+KIND = {"memory": ("Memory", theme.RAM_COLOR), "cpu": ("CPU", theme.CPU_COLOR), "gpu": ("GPU", theme.GPU_COLOR)}
+
+
+class TopRow(QFrame):
+    """One 'biggest user' line: which program, how much, why, and what to do."""
+    details = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("row")
+        self.setCursor(Qt.PointingHandCursor)
+        self.key = ""
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(14, 10, 14, 10)
+        lay.setSpacing(14)
+        self.bar = QFrame()
+        self.bar.setFixedSize(4, 40)
+        lay.addWidget(self.bar, 0, Qt.AlignVCenter)
+        self.kind = QLabel()
+        self.kind.setFixedWidth(64)
+        self.kind.setStyleSheet(f"color: {theme.TEXT2};")
+        lay.addWidget(self.kind, 0, Qt.AlignTop)
+        self.icon = QLabel()
+        self.icon.setFixedSize(QSize(28, 28))
+        lay.addWidget(self.icon, 0, Qt.AlignTop)
+        mid = QVBoxLayout()
+        mid.setSpacing(2)
+        self.name = QLabel()
+        self.why = secondary("", wrap=True)
+        self.why.setStyleSheet("font-size: 9pt;")
+        self.advice = muted("", wrap=True)
+        self.advice.setStyleSheet("font-size: 9pt;")
+        mid.addWidget(self.name)
+        mid.addWidget(self.why)
+        mid.addWidget(self.advice)
+        lay.addLayout(mid, 1)
+        self.value = QLabel()
+        self.value.setAlignment(Qt.AlignRight | Qt.AlignTop)
+        self.value.setStyleSheet("font-size: 11pt; font-weight: 600;")
+        lay.addWidget(self.value, 0, Qt.AlignTop)
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == Qt.LeftButton and self.key:
+            self.details.emit(self.key)
+
+    def show_top(self, ts):
+        t = ts[0]
+        g = t.group
+        self.key = g.key
+        colors = [KIND[x.kind][1] for x in ts]
+        stops = ", ".join(f"stop:{i / len(colors):.2f} {c}, stop:{(i + 1) / len(colors) - 0.001:.3f} {c}"
+                          for i, c in enumerate(colors))
+        self.bar.setStyleSheet(f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, {stops}); border-radius: 2px;")
+        self.kind.setText("\n".join(KIND[x.kind][0] for x in ts))
+        self.icon.setPixmap(theme.icons().get(g.exe).pixmap(24, 24))
+        self.name.setText(f"<b>{g.display or g.name}</b>")
+        self.value.setText("\n".join(x.value for x in ts))
+        self.why.setText(t.why)
+        self.advice.setText(t.advice)
+        self.setToolTip(f"{g.name}\n{g.exe or 'No file path (system process)'}\nClick for details")
+
+
 class DashboardPage(QWidget):
     stop_requested = Signal(list)
     keep_requested = Signal(str, bool)
@@ -103,6 +167,16 @@ class DashboardPage(QWidget):
         self.end_sel.setEnabled(False)
         hl.addWidget(self.end_sel, 0, Qt.AlignVCenter)
         lay.addWidget(hero)
+
+        lay.addWidget(section("Using your PC the most"))
+        self.hogs = load_known_hogs()
+        self.top_rows = []
+        for _ in range(3):
+            r = TopRow()
+            r.details.connect(self.details_requested.emit)
+            r.hide()
+            lay.addWidget(r)
+            self.top_rows.append(r)
 
         row = QHBoxLayout()
         row.addWidget(section("Suggested"))
@@ -164,6 +238,13 @@ class DashboardPage(QWidget):
         self.select_none.setVisible(n_all > 0)
 
     def update_snapshot(self, snap):
+        tops = merged(top_users(snap, self.hogs))
+        for i, r in enumerate(self.top_rows):
+            if i < len(tops):
+                r.show_top(tops[i])
+                r.show()
+            else:
+                r.hide()
         sugg = snap.suggestions
         self.ram_percent = snap.ram_percent
         self.ram_of = {g.key: g.stoppable_ram for g in sugg}

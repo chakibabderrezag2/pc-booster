@@ -109,6 +109,8 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - The tray alert fires when the threshold is crossed.
 - `pytest` passes.
 
+- [x] M16 (session 2): Home card "Using your PC the most": top memory/CPU/GPU program, plain-language why (core/insight.py), advice; merged when one program tops several
+
 ## Status at end of session 1 (2026-12-14)
 - Repo: https://github.com/chakibabderrezag2/pc-booster (public). Releases: v1.0.0 (unsigned .exe). v1.1.0 code is on main but NOT released yet.
 - CI (.github/workflows/build.yml) passes: tests, Bandit, pip-audit, PyInstaller .exe, MSIX (.msix) build; SignPath step waits for repo variables.

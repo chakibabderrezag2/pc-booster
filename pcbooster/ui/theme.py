@@ -5,7 +5,7 @@ import ctypes
 import winreg
 
 from PySide6.QtCore import QFileInfo, QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QFileIconProvider
 
 
@@ -292,6 +292,24 @@ def _toggle_png(path: str, on: bool, enabled: bool) -> None:
     pm.save(path, "PNG")
 
 
+def _check_png(path: str) -> None:
+    pm = QPixmap(32, 32)
+    pm.setDevicePixelRatio(2)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(ACCENT))
+    p.drawRoundedRect(QRectF(0.5, 0.5, 15, 15), 4, 4)
+    pen = QPen(QColor(ON_ACCENT), 1.6)
+    pen.setCapStyle(Qt.RoundCap)
+    pen.setJoinStyle(Qt.RoundJoin)
+    p.setPen(pen)
+    p.drawPolyline([QPointF(4.2, 8.3), QPointF(6.8, 10.8), QPointF(11.8, 5.2)])
+    p.end()
+    pm.save(path, "PNG")
+
+
 def stylesheet() -> str:
     """Full stylesheet. Call after QApplication exists (it renders the switch images)."""
     import os
@@ -304,6 +322,8 @@ def stylesheet() -> str:
             f = os.path.join(d, f"toggle_{int(on)}{int(en)}.png").replace("\\", "/")
             _toggle_png(f, on, en)
             files[(on, en)] = f
+    check = os.path.join(d, "check.png").replace("\\", "/")
+    _check_png(check)
     return QSS + f"""
 QCheckBox::indicator {{ width: 40px; height: 20px; border: none; background: transparent; }}
 QCheckBox::indicator:unchecked {{ image: url({files[(False, True)]}); }}
@@ -312,5 +332,5 @@ QCheckBox::indicator:unchecked:disabled {{ image: url({files[(False, False)]}); 
 QCheckBox::indicator:checked:disabled {{ image: url({files[(True, False)]}); }}
 QCheckBox#select::indicator {{ width: 16px; height: 16px; border-radius: 4px; image: none;
     border: 1px solid #9a9a9a; background: #272727; }}
-QCheckBox#select::indicator:checked {{ image: none; background: {ACCENT}; border-color: {ACCENT}; }}
+QCheckBox#select::indicator:checked {{ image: url({check}); background: transparent; border: none; }}
 """

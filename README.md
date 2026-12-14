@@ -34,7 +34,7 @@ Options: `--minimized` starts in the tray.
 
 | Page | What you get |
 |---|---|
-| **Home** | Live CPU / Memory / GPU graphs (click one to sort programs by it), "Free up ~X GB" and a list of programs that can be stopped, each with its reasons (no window, heavy RAM/GPU, not used for 45 min, known background app). Tick the ones you want and **End selected**, or End task / Keep one at a time. |
+| **Home** | Live CPU / Memory / GPU graphs (click one to sort programs by it), **"Using your PC the most"**: the program using the most memory, CPU and GPU right now, why it's heavy in plain words, and what you can do about it, "Free up ~X GB" and a list of programs that can be stopped, each with its reasons (no window, heavy RAM/GPU, not used for 45 min, known background app). Tick the ones you want and **End selected**, or End task / Keep one at a time. |
 | **Processes** | Every running program, grouped (all Chrome processes as one row): RAM, CPU, GPU, GPU memory, window, last used, status. Sort, search, click one for a details panel; right-click to End task / Always keep / Add to a Boost profile / Open file location. |
 | **Startup** | Programs that start with Windows, with on/off switches. Uses the same switch as Task Manager, so it is reversible. Entries for all users need admin ("Restart as admin"). |
 | **Boost** | Ready-made profiles: **Gaming, Video editing, Programming, Streaming, Office & study, Battery saver**, each ending the programs that get in the way of that task (editable; add your own). |
