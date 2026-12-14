@@ -85,7 +85,12 @@ class SettingsPage(QWidget):
                       "Source code and updates</a>")
         link.setOpenExternalLinks(True)
         al.addWidget(link)
-        al.addWidget(muted("PC Booster does not send any information over the internet."))
+        priv = QLabel(f"PC Booster does not send any information over the internet.  "
+                      f"<a style='color:{theme.ACCENT}' href='https://github.com/chakibabderrezag2/pc-booster/blob/main/"
+                      "PRIVACY.md'>Privacy policy</a>")
+        priv.setOpenExternalLinks(True)
+        priv.setProperty("muted", True)
+        al.addWidget(priv)
         lay.addWidget(about)
         lay.addStretch()
 

@@ -16,7 +16,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 - Team roles:
   - Committers and reviewers: [chakibabderrezag2](https://github.com/chakibabderrezag2)
   - Approvers: [chakibabderrezag2](https://github.com/chakibabderrezag2)
-- Privacy: This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+- Privacy ([full privacy policy](PRIVACY.md)): This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ## Start from source
 

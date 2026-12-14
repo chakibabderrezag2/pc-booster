@@ -96,6 +96,8 @@ Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electr
 - [x] M10: code signing prep for SignPath Foundation (CI build on GitHub-hosted runner, version info, signing step, code signing policy)
 - [x] M11: more Boost profiles (gaming, video editing, programming, streaming, office/study, battery saver)
 - [x] M12: redesign to a native Windows 11 look (no gradients/emoji, Fluent icons, dark title bar, live sparkline tiles, details pane, in-app notifications) and more interactivity
+- [ ] M14 (user OK'd everything, 2026-12-14): GitHub CodeQL + Dependabot on; Activity log (every End task / startup change, JSON lines in %APPDATA%\PCBooster\activity.jsonl) with Undo for startup changes; PRIVACY.md (linked from README + Settings); VirusTotal hash lookup
+- [ ] M15: Microsoft Store build: MSIX built in GitHub Actions (makeappx from runner's Windows SDK), manifest with runFullTrust + StartupTask, Store build flag hides Startup apps page and uses StartupTask for autostart; Store listing text (no exaggerated claims); WACK if available on runner
 - [x] M13: Microsoft Store feasibility (MSIX route) report
 
 ## Definition of done

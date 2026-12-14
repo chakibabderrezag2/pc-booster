@@ -16,6 +16,8 @@ from .widgets import glyph_label, icon_button, muted, run_in_background, seconda
 
 class StartupPage(QWidget):
     restart_as_admin = Signal()
+    activity_changed = Signal()
+    activity = None  # ActivityLog, set by the main window
 
     def __init__(self):
         super().__init__()
@@ -151,6 +153,11 @@ class StartupPage(QWidget):
             box.blockSignals(False)
             QMessageBox.warning(self, "Could not change startup", str(ex))
             return
+        if self.activity is not None:
+            self.activity.add("startup_on" if on else "startup_off", entry.display, entry.source,
+                              {"hive": entry.hive, "kind": entry.kind, "name": entry.name,
+                               "file_path": entry.file_path, "enabled": not on})
+            self.activity_changed.emit()
         on_count = sum(e.enabled for e in self.entries)
         self.status.setText(f"'{entry.display}' will {'start' if on else 'no longer start'} with Windows · "
                             f"{on_count} of {len(self.entries)} on")

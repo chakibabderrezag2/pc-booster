@@ -14,11 +14,13 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QDialogButto
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton,
                                QStackedWidget, QSystemTrayIcon, QVBoxLayout, QWidget)
 
-from ..core import startup, winapi
+from ..core import packaged, startup, winapi
 from ..core.config import Config
 from ..core.stopper import stop_group
 from ..core.suggest import fmt_bytes
 from . import theme
+from ..core.activity import ActivityLog
+from .activity_page import ActivityPage
 from .boost_page import BoostPage
 from .dashboard_page import DashboardPage
 from .processes_page import ProcessesPage
@@ -130,7 +132,7 @@ class MainWindow(QMainWindow):
         self.nav = QButtonGroup(self)
         self.stack = QStackedWidget()
         items = [(theme.G.HOME, "Home"), (theme.G.APPS, "Processes"), (theme.G.POWER, "Startup apps"),
-                 (theme.G.ROCKET, "Boost"), (theme.G.SETTINGS, "Settings")]
+                 (theme.G.ROCKET, "Boost"), ("\ue81c", "Activity"), (theme.G.SETTINGS, "Settings")]
         self.nav_buttons = []
         for i, (g, n) in enumerate(items):
             b = QPushButton(f"   {n}")
@@ -175,7 +177,12 @@ class MainWindow(QMainWindow):
         self.startup = StartupPage()
         self.boost = BoostPage(config)
         self.settings = SettingsPage(config)
-        for p in (self.dashboard, self.processes, self.startup, self.boost, self.settings):
+        self.activity = ActivityLog(config.home)
+        self.activity_page = ActivityPage(self.activity)
+        self.startup.activity = self.activity
+        self.startup.activity_changed.connect(self.activity_page.reload)
+        self.activity_page.changed.connect(self.startup.reload)
+        for p in (self.dashboard, self.processes, self.startup, self.boost, self.activity_page, self.settings):
             self.stack.addWidget(p)
         col.addWidget(self.stack, 1)
         outer.addWidget(content, 1)
@@ -183,6 +190,11 @@ class MainWindow(QMainWindow):
         self.statusBar().setSizeGripEnabled(False)
 
         self.nav.idClicked.connect(self.stack.setCurrentIndex)
+        self.packaged = packaged.is_packaged()
+        if self.packaged:
+            # Store (MSIX) version: registry writes are redirected into the app's private copy, so changing other
+            # apps' startup would not really work there. Hide the page instead of pretending.
+            self.nav_buttons[2].hide()
         self.nav_buttons[0].setChecked(True)
 
         # actions
@@ -311,6 +323,9 @@ class MainWindow(QMainWindow):
 
     def set_keep(self, key: str, keep: bool):
         self.config.set_keep(key, keep)
+        g = self.snap.by_key().get(key) if self.snap else None
+        self.activity.add("keep" if keep else "unkeep", g.display if g else key, key)
+        self.activity_page.reload()
         self.settings.reload_keep()
         name = self.snap.by_key()[key].display if self.snap and key in self.snap.by_key() else key
         self.notify(f"'{name}' will {'never be suggested' if keep else 'be suggested again'}.", 6)
@@ -360,6 +375,10 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Stop failed", str(result))
             return
         groups, results = result
+        for g, r in zip(groups, results):
+            if r.stopped:
+                self.activity.add("end", r.name, f"freed {fmt_bytes(r.freed)}  ·  {g.exe or g.name}")
+        self.activity_page.reload()
         freed = sum(r.freed for r in results)
         stopped = [r.name for r in results if r.stopped]
         msg = f"Ended {len(stopped)} program{'s' if len(stopped) != 1 else ''} and freed about {fmt_bytes(freed)} of memory."
@@ -383,6 +402,12 @@ class MainWindow(QMainWindow):
         self.collector.refresh_now.emit()
 
     def set_autostart(self, on: bool):
+        if getattr(self, "packaged", False):
+            ok = packaged.set_startup_task(on)
+            if on and not ok:
+                self.notify("Windows didn't allow starting with Windows. Check Settings > Apps > Startup.", 8,
+                            "warning")
+            return
         exe, params = launch_target("--minimized")
         try:
             startup.set_self_startup(on, f'"{exe}" {params}')

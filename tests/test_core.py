@@ -146,3 +146,15 @@ def test_builtin_profiles_present(tmp_path):
         assert profile_description(name) != "Your own profile."
     # nothing protected or critical is in a built-in profile
     assert not any(p in {"explorer.exe", "obs64.exe", "code.exe"} for progs in DEFAULT_PROFILES.values() for p in progs)
+
+
+def test_activity_log_roundtrip(tmp_path):
+    from pcbooster.core.activity import ActivityLog
+    log = ActivityLog(tmp_path)
+    log.add("end", "Discord", "freed 586 MB")
+    e = log.add("startup_off", "OneDrive", "", {"hive": "HKCU", "kind": "Run", "name": "OneDrive", "file_path": ""})
+    assert e.can_undo
+    log.mark_undone(e)
+    again = ActivityLog(tmp_path)
+    assert [x.name for x in again.entries] == ["Discord", "OneDrive"]
+    assert again.entries[1].undone and not again.entries[1].can_undo

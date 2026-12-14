@@ -1,0 +1,1 @@
+winrt-Windows.ApplicationModel>=2.0; sys_platform == "win32"
