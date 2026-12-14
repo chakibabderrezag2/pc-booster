@@ -1,1 +1,1 @@
-winrt-Windows.ApplicationModel>=2.0; sys_platform == "win32"
+winrt-Windows.ApplicationModel>=4!10.0.28000.2957; sys_platform == "win32"
