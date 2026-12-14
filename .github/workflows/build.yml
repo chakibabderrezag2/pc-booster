@@ -1,0 +1,72 @@
+# Builds PCBooster.exe on a GitHub-hosted runner, runs tests and security checks,
+# and (once SignPath Foundation has approved the project) signs it with SignPath.
+# On a version tag (v*) the .exe is attached to the GitHub release.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # attach files to releases
+  actions: read     # SignPath reads the uploaded artifact
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller bandit pip-audit
+
+      - name: Tests
+        run: python -m pytest -q tests
+
+      - name: Security checks
+        run: |
+          python -m bandit -r pcbooster run.py -q
+          python -m pip_audit -r requirements.txt
+
+      - name: Build PCBooster.exe
+        run: python build.py --work build --dist dist
+
+      - name: Upload unsigned artifact
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: PCBooster-unsigned
+          path: dist/PCBooster.exe
+
+      # Runs only after SignPath approval: set repository variables SIGNPATH_ORGANIZATION_ID,
+      # SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG and the secret SIGNPATH_API_TOKEN.
+      - name: Sign with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && startsWith(github.ref, 'refs/tags/v') }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=dist/PCBooster.exe
+          [ -f signed/PCBooster.exe ] && f=signed/PCBooster.exe
+          gh release upload "${GITHUB_REF_NAME}" "$f" --clobber

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QHeaderView, QLabel, QMessageBox,
                                QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
@@ -11,7 +11,7 @@ from ..core import startup, winapi
 from ..core.protection import name_rule
 from ..core.suggest import fmt_bytes
 from . import theme
-from .widgets import muted, run_in_background, title
+from .widgets import glyph_label, icon_button, muted, run_in_background, secondary, title
 
 
 class StartupPage(QWidget):
@@ -24,33 +24,37 @@ class StartupPage(QWidget):
         self.admin = winapi.is_admin()
         self.windir = winapi.windows_dir()
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 20, 24, 20)
+        lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(12)
         top = QHBoxLayout()
         top.addWidget(title("Startup apps"))
         top.addStretch()
-        self.refresh_btn = QPushButton("Refresh")
-        self.refresh_btn.setObjectName("ghost")
+        self.refresh_btn = icon_button(theme.G.REFRESH, "Refresh", "subtle")
         top.addWidget(self.refresh_btn)
         lay.addLayout(top)
-        lay.addWidget(muted("Programs that start automatically with Windows. Turning one off does not uninstall it: "
+        lay.addWidget(secondary("Programs that start automatically with Windows. Turning one off does not uninstall it: "
                             "it just won't start next time (same switch as Task Manager's Startup tab)."))
         self.banner = QWidget()
         bl = QHBoxLayout(self.banner)
         bl.setContentsMargins(0, 0, 0, 0)
-        lbl = QLabel("🔒  Some entries are for all users and need administrator rights to change.")
-        lbl.setObjectName("banner")
+        self.banner.setObjectName("card")
+        bl.setContentsMargins(14, 8, 8, 8)
+        bl.addWidget(glyph_label(theme.G.SHIELD, 16, theme.AMBER))
+        lbl = QLabel("Some entries start for every user on this PC. Changing them needs administrator rights.")
         bl.addWidget(lbl, 1)
-        adm = QPushButton("Restart as admin")
+        adm = icon_button(theme.G.SHIELD, "Restart as administrator")
         bl.addWidget(adm)
         adm.clicked.connect(self.restart_as_admin.emit)
         self.banner.setVisible(False)
         lay.addWidget(self.banner)
 
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Starts", "Program", "Publisher", "Running now", "Source", "Command"])
+        self.table.setHorizontalHeaderLabels(["Status", "Name", "Publisher", "Running now", "Source", "Command"])
         self.table.verticalHeader().hide()
-        self.table.verticalHeader().setDefaultSectionSize(36)
+        self.table.verticalHeader().setDefaultSectionSize(40)
+        self.table.setIconSize(QSize(18, 18))
+        self.table.horizontalHeader().setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.table.horizontalHeader().setHighlightSections(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
@@ -114,8 +118,10 @@ class StartupPage(QWidget):
             cl.addWidget(sw)
             self.table.setCellWidget(r, 0, cell)
             name = QTableWidgetItem(theme.icons().get(e.exe if e.exe and os.path.exists(e.exe) else ""),
-                                    e.display + ("  🔒" if prot or locked else ""))
+                                    e.display)
             name.setToolTip(e.command)
+            if prot or locked:
+                name.setToolTip(f"{'Needed by Windows' if prot else 'Needs administrator rights'}\n{e.command}")
             self.table.setItem(r, 1, name)
             self.table.setItem(r, 2, QTableWidgetItem(e.publisher or "—"))
             self.table.setItem(r, 3, QTableWidgetItem(self._running_text(e)))

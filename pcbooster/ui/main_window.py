@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 import psutil
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton,
@@ -24,7 +24,7 @@ from .dashboard_page import DashboardPage
 from .processes_page import ProcessesPage
 from .settings_page import SettingsPage
 from .startup_page import StartupPage
-from .widgets import Gauge, muted, run_in_background
+from .widgets import InfoBar, MetricTile, muted, run_in_background, secondary
 from .worker import CollectorThread
 
 RUN_PY = Path(__file__).resolve().parents[2] / "run.py"
@@ -41,33 +41,43 @@ def launch_target(*args: str) -> tuple[str, str]:
 
 
 class ConfirmStopDialog(QDialog):
-    def __init__(self, groups, parent=None, heading="Stop these programs?"):
+    def __init__(self, groups, parent=None, heading="End these programs?"):
         super().__init__(parent)
-        self.setWindowTitle("Confirm")
-        self.setMinimumWidth(460)
+        self.setWindowTitle("PC Booster")
+        self.setMinimumWidth(480)
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(20, 18, 20, 16)
-        lay.setSpacing(10)
+        lay.setContentsMargins(24, 22, 24, 18)
+        lay.setSpacing(12)
         h = QLabel(heading)
-        h.setObjectName("pageTitle")
+        h.setStyleSheet("font-size: 14pt; font-weight: 600;")
         lay.addWidget(h)
-        lst = QListWidget()
-        for g in groups:
-            lst.addItem(QListWidgetItem(theme.icons().get(g.exe), f"{g.display}   ·   {fmt_bytes(g.stoppable_ram)}"))
-        lst.setMaximumHeight(min(320, 40 + 34 * len(groups)))
-        lay.addWidget(lst)
         total = sum(g.stoppable_ram for g in groups)
-        lay.addWidget(QLabel(f"Frees about <b style='color:{theme.ACCENT}'>{fmt_bytes(total)}</b> of RAM."))
+        lay.addWidget(secondary(f"This frees about {fmt_bytes(total)} of memory. You can open them again any time."))
+        lst = QListWidget()
+        lst.setIconSize(QSize(18, 18))
+        for g in groups:
+            lst.addItem(QListWidgetItem(theme.icons().get(g.exe), f"{g.display}  —  {fmt_bytes(g.stoppable_ram)}"))
+        lst.setMaximumHeight(min(300, 24 + 38 * len(groups)))
+        lay.addWidget(lst)
         if any(g.has_window for g in groups):
-            lay.addWidget(muted("Programs with open windows are asked to close first. If one asks to save your work, "
-                                "PC Booster leaves it open and tells you."))
-        bb = QDialogButtonBox()
-        ok = bb.addButton("Stop", QDialogButtonBox.AcceptRole)
-        ok.setObjectName("danger")
-        bb.addButton("Cancel", QDialogButtonBox.RejectRole)
-        bb.accepted.connect(self.accept)
-        bb.rejected.connect(self.reject)
-        lay.addWidget(bb)
+            lay.addWidget(muted("Open windows are asked to close first. If a program asks to save your work, it stays "
+                                "open and PC Booster tells you."))
+        row = QHBoxLayout()
+        row.addStretch()
+        ok = QPushButton("End task" if len(groups) == 1 else f"End {len(groups)} tasks")
+        ok.setObjectName("accent")
+        ok.setDefault(True)
+        cancel = QPushButton("Cancel")
+        for b in (ok, cancel):
+            b.setMinimumWidth(110)
+            row.addWidget(b)
+        ok.clicked.connect(self.accept)
+        cancel.clicked.connect(self.reject)
+        lay.addLayout(row)
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        theme.apply_dark_titlebar(self.winId())
 
 
 class MainWindow(QMainWindow):
@@ -89,8 +99,8 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("PC Booster")
         self.setWindowIcon(theme.app_icon())
-        self.setMinimumSize(1000, 650)
-        self.resize(1180, 760)
+        self.setMinimumSize(1080, 680)
+        self.resize(1240, 800)
 
         root = QWidget()
         root.setObjectName("root")
@@ -99,35 +109,33 @@ class MainWindow(QMainWindow):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        # sidebar
+        # navigation pane (like Windows Settings)
         side = QWidget()
         side.setObjectName("sidebar")
-        side.setFixedWidth(210)
+        side.setFixedWidth(232)
         sl = QVBoxLayout(side)
-        sl.setContentsMargins(12, 18, 12, 14)
-        sl.setSpacing(4)
+        sl.setContentsMargins(10, 12, 10, 12)
+        sl.setSpacing(2)
         brand = QHBoxLayout()
+        brand.setContentsMargins(8, 0, 0, 0)
         logo = QLabel()
-        logo.setPixmap(theme.app_icon(36).pixmap(36, 36))
+        logo.setPixmap(theme.app_icon(20).pixmap(20, 20))
         brand.addWidget(logo)
-        bt = QVBoxLayout()
-        bt.setSpacing(0)
         t = QLabel("PC Booster")
         t.setObjectName("appTitle")
-        st = QLabel("Free RAM · CPU · GPU")
-        st.setObjectName("appSub")
-        bt.addWidget(t)
-        bt.addWidget(st)
-        brand.addLayout(bt)
+        brand.addWidget(t)
         brand.addStretch()
         sl.addLayout(brand)
-        sl.addSpacing(18)
+        sl.addSpacing(16)
         self.nav = QButtonGroup(self)
         self.stack = QStackedWidget()
-        names = ["⚡  Dashboard", "▤  Processes", "⏻  Startup", "🚀  Boost", "⚙  Settings"]
+        items = [(theme.G.HOME, "Home"), (theme.G.APPS, "Processes"), (theme.G.POWER, "Startup apps"),
+                 (theme.G.ROCKET, "Boost"), (theme.G.SETTINGS, "Settings")]
         self.nav_buttons = []
-        for i, n in enumerate(names):
-            b = QPushButton(n)
+        for i, (g, n) in enumerate(items):
+            b = QPushButton(f"   {n}")
+            b.setIcon(theme.glyph_icon(g, theme.TEXT, 16))
+            b.setIconSize(QSize(16, 16))
             b.setObjectName("nav")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
@@ -135,35 +143,33 @@ class MainWindow(QMainWindow):
             self.nav_buttons.append(b)
             sl.addWidget(b)
         sl.addStretch()
-        self.admin_lbl = muted("Running as administrator" if winapi.is_admin() else "Standard user mode")
+        self.admin_lbl = muted("Administrator" if winapi.is_admin() else "Standard user", wrap=False)
+        self.admin_lbl.setContentsMargins(10, 0, 0, 0)
         sl.addWidget(self.admin_lbl)
         outer.addWidget(side)
 
-        # main column: header + pages
-        col = QVBoxLayout()
+        # content surface: live tiles + info bar + pages
+        content = QWidget()
+        content.setObjectName("content")
+        col = QVBoxLayout(content)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(0)
         header = QWidget()
-        header.setObjectName("header")
+        header.setObjectName("transparent")
         hl = QHBoxLayout(header)
-        hl.setContentsMargins(24, 10, 24, 10)
-        hl.setSpacing(18)
-        self.g_ram, self.g_cpu, self.g_gpu = Gauge("RAM"), Gauge("CPU"), Gauge("GPU")
-        for g in (self.g_ram, self.g_cpu, self.g_gpu):
-            hl.addWidget(g)
-        hl.addSpacing(12)
-        info = QVBoxLayout()
-        info.setSpacing(4)
-        self.h_title = QLabel("Checking your PC…")
-        self.h_title.setStyleSheet("font-size: 13pt; font-weight: 700;")
-        self.h_sub = muted("")
-        info.addStretch()
-        info.addWidget(self.h_title)
-        info.addWidget(self.h_sub)
-        info.addStretch()
-        hl.addLayout(info, 1)
+        hl.setContentsMargins(36, 22, 36, 0)
+        hl.setSpacing(10)
+        self.t_cpu = MetricTile("CPU", theme.CPU_COLOR)
+        self.t_ram = MetricTile("Memory", theme.RAM_COLOR)
+        self.t_gpu = MetricTile("GPU", theme.GPU_COLOR)
+        for tile in (self.t_cpu, self.t_ram, self.t_gpu):
+            hl.addWidget(tile)
         col.addWidget(header)
-
+        self.infobar = InfoBar()
+        ib = QHBoxLayout()
+        ib.setContentsMargins(36, 10, 36, 0)
+        ib.addWidget(self.infobar)
+        col.addLayout(ib)
         self.dashboard = DashboardPage()
         self.processes = ProcessesPage(config)
         self.startup = StartupPage()
@@ -172,15 +178,18 @@ class MainWindow(QMainWindow):
         for p in (self.dashboard, self.processes, self.startup, self.boost, self.settings):
             self.stack.addWidget(p)
         col.addWidget(self.stack, 1)
-        cw = QWidget()
-        cw.setLayout(col)
-        outer.addWidget(cw, 1)
+        outer.addWidget(content, 1)
         self.statusBar().showMessage("Starting…")
+        self.statusBar().setSizeGripEnabled(False)
 
         self.nav.idClicked.connect(self.stack.setCurrentIndex)
         self.nav_buttons[0].setChecked(True)
 
         # actions
+        self.t_cpu.clicked.connect(lambda: self.open_processes(sort=2))
+        self.t_ram.clicked.connect(lambda: self.open_processes(sort=1))
+        self.t_gpu.clicked.connect(lambda: self.open_processes(sort=3))
+        self.dashboard.details_requested.connect(lambda k: self.open_processes(key=k))
         self.dashboard.stop_requested.connect(self.request_stop)
         self.dashboard.keep_requested.connect(self.set_keep)
         self.processes.stop_requested.connect(self.request_stop)
@@ -247,20 +256,12 @@ class MainWindow(QMainWindow):
     def on_snapshot(self, snap):
         self.snap = snap
         gb = 1024 ** 3
-        self.g_ram.set(snap.ram_percent, f"{snap.ram_used / gb:.1f} / {snap.ram_total / gb:.1f} GB")
-        self.g_cpu.set(snap.cpu_percent, f"{psutil.cpu_count()} threads")
-        self.g_gpu.set(snap.gpu_percent, f"{fmt_bytes(snap.gpu_mem_used)} VRAM" if snap.gpu_available else "no data",
-                       na=not snap.gpu_available)
+        self.t_cpu.set(snap.cpu_percent, f"{psutil.cpu_count()} logical processors")
+        self.t_ram.set(snap.ram_percent, f"{snap.ram_used / gb:.1f} of {snap.ram_total / gb:.1f} GB")
+        self.t_gpu.set(snap.gpu_percent, f"{fmt_bytes(snap.gpu_mem_used)} dedicated" if snap.gpu_available
+                       else "Not available", na=not snap.gpu_available)
         n = len(snap.suggestions)
         free = sum(g.stoppable_ram for g in snap.suggestions)
-        if snap.ram_percent >= 85:
-            self.h_title.setText("Your RAM is almost full")
-        elif snap.ram_percent >= 60:
-            self.h_title.setText("RAM use is moderate")
-        else:
-            self.h_title.setText("Your PC has room to breathe")
-        self.h_sub.setText(f"{n} program{'s' if n != 1 else ''} can be stopped to free ~{fmt_bytes(free)}." if n
-                           else "Nothing to stop right now.")
         self.tray.setToolTip(f"PC Booster · RAM {snap.ram_percent:.0f}% · CPU {snap.cpu_percent:.0f}%"
                              + (f" · {n} suggestion{'s' if n != 1 else ''}" if n else ""))
         self.tray_sugg.setText(f"{n} suggestion{'s' if n != 1 else ''} (~{fmt_bytes(free)})" if n
@@ -298,9 +299,15 @@ class MainWindow(QMainWindow):
         self.tray.showMessage("PC Booster" + (" (test)" if test else ""), body, theme.app_icon(), 10000)
 
     # ------------------------------------------------------------------ actions
-    def notify(self, msg: str, seconds: int = 6):
-        self._msg_until = time.time() + seconds
-        self.statusBar().showMessage(msg, seconds * 1000)
+    def notify(self, msg: str, seconds: int = 6, kind: str = "success"):
+        self.infobar.show_message(msg, kind, seconds)
+
+    def open_processes(self, key: str | None = None, sort: int | None = None):
+        self.nav_buttons[1].click()
+        if sort is not None:
+            self.processes.sort_by(sort)
+        if key:
+            self.processes.select_key(key)
 
     def set_keep(self, key: str, keep: bool):
         self.config.set_keep(key, keep)
@@ -320,17 +327,17 @@ class MainWindow(QMainWindow):
         progs = self.config.profiles.get(name, [])
         keys = [p for p in progs if p in by and not by[p].protected and by[p].stoppable_pids]
         if not keys:
-            QMessageBox.information(self, f"Boost: {name}", "None of the programs in this profile are running.")
+            self.notify(f"None of the programs in '{name}' are running right now.", 6, "info")
             return
-        self.request_stop(keys, heading=f"Apply '{name}': stop these programs?")
+        self.request_stop(keys, heading=f"Boost for {name}: end these programs?")
 
-    def request_stop(self, keys: list, heading: str = "Stop these programs?"):
+    def request_stop(self, keys: list, heading: str = "End these programs?"):
         if self.busy or not self.snap:
             return
         by = self.snap.by_key()
         groups = [by[k] for k in keys if k in by and not by[k].protected and by[k].stoppable_pids]
         if not groups:
-            QMessageBox.information(self, "Nothing to stop", "These programs are protected or already closed.")
+            self.notify("These programs are protected or already closed.", 6, "info")
             return
         if ConfirmStopDialog(groups, self, heading).exec() != QDialog.Accepted:
             return
@@ -338,7 +345,7 @@ class MainWindow(QMainWindow):
 
     def _run_stop(self, groups, force: bool):
         self.busy = True
-        self.statusBar().showMessage(f"Stopping {len(groups)} program{'s' if len(groups) != 1 else ''}…")
+        self.statusBar().showMessage(f"Ending {len(groups)} program{'s' if len(groups) != 1 else ''}…")
         QApplication.setOverrideCursor(Qt.BusyCursor)
 
         def work():
@@ -355,11 +362,11 @@ class MainWindow(QMainWindow):
         groups, results = result
         freed = sum(r.freed for r in results)
         stopped = [r.name for r in results if r.stopped]
-        msg = f"Stopped {len(stopped)} program{'s' if len(stopped) != 1 else ''} · freed ~{fmt_bytes(freed)} of RAM"
+        msg = f"Ended {len(stopped)} program{'s' if len(stopped) != 1 else ''} and freed about {fmt_bytes(freed)} of memory."
         denied = [r.name for r in results if r.denied]
         if denied:
             msg += f" · {', '.join(denied)} needs administrator rights"
-        self.notify(msg, 12)
+        self.notify(msg, 10, "warning" if denied and not stopped else "success")
         if freed:
             self.tray.showMessage("PC Booster", msg, theme.app_icon(), 5000)
         open_groups = [g for g, r in zip(groups, results) if r.still_open]
@@ -395,6 +402,7 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, e):
         super().showEvent(e)
+        theme.apply_dark_titlebar(self.winId())
         if hasattr(self, "collector"):
             self.collector.interval.emit(self._interval())
             self.collector.refresh_now.emit()

@@ -49,7 +49,7 @@ def main(argv=None) -> int:
     from .ui import theme
     from .ui.main_window import MainWindow
 
-    app.setStyleSheet(theme.QSS)
+    app.setStyleSheet(theme.stylesheet())
     app.setWindowIcon(theme.app_icon())
     win = MainWindow(Config(), start_hidden="--minimized" in argv)
 

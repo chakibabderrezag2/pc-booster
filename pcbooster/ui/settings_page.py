@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (QCheckBox, QFormLayout, QHBoxLayout, QListWidget, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QFormLayout, QHBoxLayout, QLabel, QListWidget, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
                                QWidget)
 
-from .widgets import card, muted, title
+from .. import __version__
+from . import theme
+from .widgets import card, muted, section, title
 
 
 class SettingsPage(QWidget):
@@ -28,7 +30,7 @@ class SettingsPage(QWidget):
         scroll.setWidget(inner)
         outer.addWidget(scroll)
         lay = QVBoxLayout(inner)
-        lay.setContentsMargins(24, 20, 24, 20)
+        lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(14)
         lay.addWidget(title("Settings"))
 
@@ -54,7 +56,6 @@ class SettingsPage(QWidget):
         self.autostart.setChecked(s.start_with_windows)
         form.addRow("Startup", self.autostart)
         test = QPushButton("Send a test alert")
-        test.setObjectName("ghost")
         test.setMinimumHeight(34)
         test.setFixedWidth(180)
         form.addRow("", test)
@@ -63,19 +64,29 @@ class SettingsPage(QWidget):
         keep = card()
         kl = QVBoxLayout(keep)
         kl.setContentsMargins(18, 14, 18, 14)
-        kl.addWidget(title("Always keep"))
-        kl.addWidget(muted("These programs are never suggested for stopping. Add one from the Dashboard (Keep) or "
+        kl.addWidget(section("Always keep"))
+        kl.addWidget(muted("These programs are never suggested for stopping. Add one from Home (Keep) or "
                            "with a right-click on the Processes page."))
         self.keep_list = QListWidget()
         kl.addWidget(self.keep_list, 1)
         row = QHBoxLayout()
         row.addStretch()
         rm = QPushButton("Remove selected")
-        rm.setObjectName("ghost")
         row.addWidget(rm)
         kl.addLayout(row)
         self.keep_list.setMinimumHeight(160)
         lay.addWidget(keep)
+        about = card()
+        al = QVBoxLayout(about)
+        al.setContentsMargins(18, 14, 18, 14)
+        al.addWidget(section("About"))
+        link = QLabel(f"PC Booster {__version__}  ·  MIT License  ·  "
+                      f"<a style='color:{theme.ACCENT}' href='https://github.com/chakibabderrezag2/pc-booster'>"
+                      "Source code and updates</a>")
+        link.setOpenExternalLinks(True)
+        al.addWidget(link)
+        al.addWidget(muted("PC Booster does not send any information over the internet."))
+        lay.addWidget(about)
         lay.addStretch()
 
         for w in (self.threshold, self.alert_secs, self.cooldown, self.refresh, self.idle):

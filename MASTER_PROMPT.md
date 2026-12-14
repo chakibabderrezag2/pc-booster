@@ -62,7 +62,8 @@ Windows 10/11 (64-bit) only.
 None installed: no catalog skill fits Python + PySide6 (decided with the user on 2026-12-14).
 
 ## Design direction
-Dark gamer style: background `#0f1117`, cards `#181b24`, accent electric cyan `#22d3ee` with violet `#8b5cf6` for highlights, green / amber / red for gauge levels. Rounded cards (10 px), a Segoe UI Variable font, and circular gauges in the header. Smooth but light: no heavy animations. English only, left to right.
+UPDATED 2026-12-14 (user): must look like a real, native Windows 11 utility, not AI-generated: Fluent-style dark surfaces (#202020/#2b2b2b), Windows accent color, Segoe Fluent Icons, no gradients or emoji, Task-Manager-like live graphs, more interactive (details pane, hover, click-through, animations).
+Original: Dark gamer style: background `#0f1117`, cards `#181b24`, accent electric cyan `#22d3ee` with violet `#8b5cf6` for highlights, green / amber / red for gauge levels. Rounded cards (10 px), a Segoe UI Variable font, and circular gauges in the header. Smooth but light: no heavy animations. English only, left to right.
 
 ## Quality bar
 - **Safety first**: never stop protected, system or other-user processes; always confirm; polite close before kill.
@@ -92,7 +93,10 @@ Dark gamer style: background `#0f1117`, cards `#181b24`, accent electric cyan `#
 - [x] M7: tray icon, high-RAM alerts, Settings page
 - [x] M8: polish, tests, README, run.bat
 - [x] M9: PyInstaller .exe, security scans (Bandit, pip-audit, Defender), publish to GitHub (v1.0.0), performance test of the published code
-- [ ] M10: code-sign PCBooster.exe (blocked by Smart App Control while unsigned)
+- [x] M10: code signing prep for SignPath Foundation (CI build on GitHub-hosted runner, version info, signing step, code signing policy)
+- [x] M11: more Boost profiles (gaming, video editing, programming, streaming, office/study, battery saver)
+- [x] M12: redesign to a native Windows 11 look (no gradients/emoji, Fluent icons, dark title bar, live sparkline tiles, details pane, in-app notifications) and more interactivity
+- [x] M13: Microsoft Store feasibility (MSIX route) report
 
 ## Definition of done
 - `run.bat` opens the app; the gauges match Task Manager within a few %.

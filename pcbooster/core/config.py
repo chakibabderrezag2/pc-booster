@@ -32,13 +32,39 @@ def save_json(path: Path, data) -> None:
     os.replace(tmp, path)
 
 
-DEFAULT_PROFILES = {
-    "Gaming": [
-        "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe",
-        "onedrive.exe", "teams.exe", "ms-teams.exe", "slack.exe", "skype.exe",
-        "phoneexperiencehost.exe", "widgets.exe", "creative cloud.exe", "adobe desktop service.exe",
-    ]
+_CHAT = ["discord.exe", "teams.exe", "ms-teams.exe", "slack.exe", "skype.exe", "whatsapp.exe", "telegram.exe", "zoom.exe"]
+_BROWSERS = ["chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe", "vivaldi.exe"]
+_LAUNCHERS = ["steam.exe", "steamwebhelper.exe", "epicgameslauncher.exe", "epicwebhelper.exe", "eadesktop.exe",
+              "battle.net.exe", "upc.exe", "ubisoftconnect.exe", "goggalaxy.exe", "riotclientservices.exe"]
+_OVERLAYS = ["overwolf.exe", "nvidia share.exe", "gamebar.exe", "gamebarftserver.exe"]
+_SYNC = ["onedrive.exe", "dropbox.exe", "googledrivefs.exe", "iclouddrive.exe"]
+_HELPERS = ["phoneexperiencehost.exe", "widgets.exe", "widgetservice.exe", "creative cloud.exe",
+            "adobe desktop service.exe", "ccxprocess.exe", "adobearm.exe", "jusched.exe", "googleupdate.exe",
+            "microsoftedgeupdate.exe"]
+_RGB = ["icue.exe", "lghub.exe", "lghub_agent.exe", "razer synapse 3.exe", "armourycrate.usersessionhelper.exe"]
+_WALLPAPER = ["wallpaper64.exe", "wallpaper32.exe", "lively.exe"]
+
+# name -> (programs to stop, description). Users can edit or delete any of them.
+DEFAULT_PROFILE_INFO: dict[str, tuple[list[str], str]] = {
+    "Gaming": (_BROWSERS + _SYNC + _HELPERS + ["teams.exe", "ms-teams.exe", "slack.exe", "skype.exe"] + _WALLPAPER,
+               "Frees RAM and GPU for games. Keeps Discord and your game launchers."),
+    "Video editing": (_CHAT + _LAUNCHERS + _OVERLAYS + _SYNC + _HELPERS + _WALLPAPER,
+                      "Gives Premiere, DaVinci or CapCut the most RAM and GPU, and stops cloud sync from slowing renders."),
+    "Programming": (_LAUNCHERS + _OVERLAYS + _HELPERS + _WALLPAPER + _RGB + ["spotify.exe"],
+                    "Keeps your browser, editor and chat; stops game launchers, overlays and background helpers."),
+    "Streaming": (_SYNC + _HELPERS + _WALLPAPER + ["teams.exe", "ms-teams.exe", "slack.exe", "skype.exe", "zoom.exe"],
+                  "Leaves OBS, your game and Discord alone; stops apps that cause stutter or notifications."),
+    "Office & study": (_LAUNCHERS + _OVERLAYS + _WALLPAPER + _RGB + ["discord.exe", "spotify.exe", "steamwebhelper.exe"],
+                       "Fewer distractions: stops games, launchers and chat apps while you work."),
+    "Battery saver": (_LAUNCHERS + _OVERLAYS + _WALLPAPER + _RGB + _SYNC + _HELPERS + ["spotify.exe"],
+                      "For laptops on battery: stops everything running in the background that you don't need."),
 }
+DEFAULT_PROFILES = {k: sorted(set(v[0])) for k, v in DEFAULT_PROFILE_INFO.items()}
+
+
+def profile_description(name: str) -> str:
+    info = DEFAULT_PROFILE_INFO.get(name)
+    return info[1] if info else "Your own profile."
 
 
 @dataclass
@@ -51,6 +77,7 @@ class Settings:
     idle_minutes: int = 30             # "not used for" threshold
     start_with_windows: bool = False
     keep: list[str] = field(default_factory=list)  # exe names never suggested
+    defaults_offered: list[str] = field(default_factory=list)  # built-in profiles already added once
 
 
 class Config:
@@ -63,7 +90,15 @@ class Config:
         known = {k: v for k, v in raw.items() if k in Settings.__dataclass_fields__}
         self.settings = Settings(**known)
         self.settings.keep = sorted({k.lower() for k in self.settings.keep})
-        self.profiles: dict[str, list[str]] = load_json(self.home / "profiles.json", None) or dict(DEFAULT_PROFILES)
+        self.profiles: dict[str, list[str]] = load_json(self.home / "profiles.json", None) or {}
+        # add each built-in profile once (a profile the user deleted does not come back)
+        new = [n for n in DEFAULT_PROFILES if n not in self.settings.defaults_offered]
+        for n in new:
+            self.profiles.setdefault(n, list(DEFAULT_PROFILES[n]))
+        if new:
+            self.settings.defaults_offered = sorted(set(self.settings.defaults_offered) | set(new))
+            self.save()
+            self.save_profiles()
 
     # settings
     def save(self) -> None:

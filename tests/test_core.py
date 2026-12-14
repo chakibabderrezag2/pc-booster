@@ -133,4 +133,16 @@ def test_config_roundtrip(tmp_path):
     assert c2.settings.alert_threshold == 70
     c2.rename_profile("Work", "Office")
     c2.delete_profile("Gaming")
-    assert set(Config(tmp_path).profiles) == {"Office"}
+    profiles = set(Config(tmp_path).profiles)
+    assert "Office" in profiles and "Work" not in profiles
+    assert "Gaming" not in profiles  # a deleted built-in profile does not come back
+
+
+def test_builtin_profiles_present(tmp_path):
+    from pcbooster.core.config import DEFAULT_PROFILES, profile_description
+    c = Config(tmp_path)
+    for name in ["Gaming", "Video editing", "Programming", "Streaming", "Office & study", "Battery saver"]:
+        assert name in c.profiles and c.profiles[name] == DEFAULT_PROFILES[name]
+        assert profile_description(name) != "Your own profile."
+    # nothing protected or critical is in a built-in profile
+    assert not any(p in {"explorer.exe", "obs64.exe", "code.exe"} for progs in DEFAULT_PROFILES.values() for p in progs)

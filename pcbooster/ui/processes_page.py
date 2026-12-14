@@ -5,16 +5,26 @@ import os
 import subprocess  # nosec B404 - only used to open Explorer with a fixed, full path
 import time
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSize, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QAction, QColor
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QHeaderView, QLineEdit, QMenu,
-                               QPushButton, QTableView, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+                               QLineEdit, QMenu, QPushButton, QScrollArea, QTableView, QVBoxLayout, QWidget)
 
 from ..core.suggest import MB, fmt_bytes
 from . import theme
-from .widgets import muted, title
+from .widgets import icon_button, muted, title
 
-COLS = ["Program", "RAM", "CPU", "GPU", "GPU memory", "Window", "Last used", "Status"]
+_lock = None
+
+
+def LOCK_ICON():
+    global _lock
+    if _lock is None:
+        _lock = theme.glyph_icon(theme.G.LOCK, theme.TEXT3, 12)
+    return _lock
+
+
+COLS = ["Name", "Memory", "CPU", "GPU", "GPU memory", "Window", "Last used", "Status"]
 SORT_ROLE = Qt.UserRole + 1
 
 
@@ -29,13 +39,13 @@ def last_used_text(g, now: float) -> str:
 
 def status_text(g) -> str:
     if g.protected:
-        return f"🔒 {g.protected}"
+        return f"Protected · {g.protected}"
     if g.is_foreground:
         return "In use"
     if g.kept:
-        return "★ Always keep"
+        return "Always keep"
     if g.suggested:
-        return "⚡ Can be stopped"
+        return "Can be ended"
     return ""
 
 
@@ -93,13 +103,15 @@ class ProcessModel(QAbstractTableModel):
                     -(g.last_used or 0) if not g.is_foreground else -1e12, status_text(g)][c]
         elif role == Qt.DecorationRole and c == 0:
             return theme.icons().get(g.exe)
+        elif role == Qt.DecorationRole and c == 7 and g.protected:
+            return LOCK_ICON()
         elif role == Qt.TextAlignmentRole and 1 <= c <= 4:
             return int(Qt.AlignRight | Qt.AlignVCenter)
         elif role == Qt.ForegroundRole:
             if c == 7:
-                return QColor(theme.MUTED if g.protected else theme.AMBER if g.suggested else theme.ACCENT)
+                return QColor(theme.TEXT3 if g.protected else theme.AMBER if g.suggested else theme.TEXT2)
             if g.protected:
-                return QColor("#a3a8b8")
+                return QColor(theme.TEXT3)
         elif role == Qt.ToolTipRole:
             lines = [g.name, g.exe or "(no path)"]
             if g.company:
@@ -159,6 +171,122 @@ class ProcessFilter(QSortFilterProxyModel):
         return True
 
 
+class DetailsPane(QFrame):
+    """Right-hand panel with everything about the selected program, and its actions."""
+    stop = Signal(str)
+    keep = Signal(str, bool)
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("card")
+        self.setFixedWidth(290)
+        self.key = None
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        inner = QWidget()
+        inner.setObjectName("transparent")
+        inner.setFixedWidth(282)
+        scroll.setWidget(inner)
+        outer.addWidget(scroll)
+        lay = QVBoxLayout(inner)
+        lay.setContentsMargins(18, 18, 18, 16)
+        lay.setSpacing(10)
+        top = QHBoxLayout()
+        self.icon = QLabel()
+        self.icon.setFixedSize(QSize(36, 36))
+        top.addWidget(self.icon)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        self.name = QLabel()
+        self.name.setStyleSheet("font-size: 12pt; font-weight: 600;")
+        self.name.setWordWrap(True)
+        self.company = muted("", wrap=True)
+        names.addWidget(self.name)
+        names.addWidget(self.company)
+        top.addLayout(names, 1)
+        lay.addLayout(top)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        lay.addWidget(self.status)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(6)
+        self.vals = {}
+        for i, k in enumerate(["Memory", "CPU", "GPU", "GPU memory", "Processes", "Window", "Last used"]):
+            grid.addWidget(muted(k, wrap=False), i, 0)
+            v = QLabel()
+            v.setMinimumHeight(20)
+            v.setAlignment(Qt.AlignRight)
+            grid.addWidget(v, i, 1)
+            self.vals[k] = v
+        lay.addLayout(grid)
+        lay.addWidget(muted("Why it can be ended", wrap=False))
+        self.reasons = QLabel()
+        self.reasons.setWordWrap(True)
+        self.reasons.setStyleSheet(f"color: {theme.TEXT2};")
+        lay.addWidget(self.reasons)
+        self.path = muted("", wrap=False)
+        self.path.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.path.setStyleSheet("font-size: 8.5pt;")
+        lay.addWidget(self.path)
+        lay.addStretch()
+        self.end_btn = QPushButton("End task")
+        self.end_btn.setObjectName("accent")
+        self.keep_btn = icon_button(theme.G.PIN, "Always keep")
+        self.open_btn = icon_button(theme.G.FOLDER)
+        self.open_btn.setToolTip("Open file location")
+        lay.addWidget(self.end_btn)
+        brow = QHBoxLayout()
+        brow.addWidget(self.keep_btn, 1)
+        brow.addWidget(self.open_btn)
+        lay.addLayout(brow)
+        self.end_btn.clicked.connect(lambda: self.key and self.stop.emit(self.key))
+        self.keep_btn.clicked.connect(lambda: self.key and self.keep.emit(self.key, not self._kept))
+        self.open_btn.clicked.connect(lambda: open_in_explorer(self._exe))
+        self._kept, self._exe = False, ""
+        self.show_group(None, 0)
+
+    def show_group(self, g, now):
+        if g is None:
+            self.key = None
+            return
+        self.key = g.key
+        self._kept, self._exe = g.kept, g.exe
+        self.icon.setPixmap(theme.icons().get(g.exe).pixmap(32, 32))
+        self.name.setText(g.display)
+        self.company.setText(g.company or g.name)
+        if g.protected:
+            st, col = f"Protected: {g.protected}", theme.TEXT3
+        elif g.is_foreground:
+            st, col = "You are using this program right now", theme.TEXT2
+        elif g.kept:
+            st, col = "On your Always keep list", theme.TEXT2
+        elif g.suggested:
+            st, col = "Can be ended to free memory", theme.AMBER
+        else:
+            st, col = "Running normally", theme.TEXT2
+        self.status.setText(st)
+        self.status.setStyleSheet(f"color: {col};")
+        self.vals["Memory"].setText(fmt_bytes(g.ram))
+        self.vals["CPU"].setText(f"{g.cpu:.1f}%")
+        self.vals["GPU"].setText(f"{g.gpu:.1f}%")
+        self.vals["GPU memory"].setText(fmt_bytes(g.gpu_mem) if g.gpu_mem else "—")
+        self.vals["Processes"].setText(str(g.count))
+        self.vals["Window"].setText("Open" if g.has_window else "None (background)")
+        self.vals["Last used"].setText(last_used_text(g, now))
+        self.reasons.setText("\n".join(f"• {r}" for r in g.reasons) if g.reasons else "Not suggested.")
+        path = g.exe or "No file path (system process)"
+        self.path.setText(self.path.fontMetrics().elidedText(path, Qt.ElideMiddle, 240))
+        self.path.setToolTip(path)
+        self.end_btn.setEnabled(not g.protected and bool(g.stoppable_pids))
+        self.keep_btn.setText("  Don't keep" if g.kept else "  Always keep")
+        self.open_btn.setEnabled(bool(g.exe))
+
+
 class ProcessesPage(QWidget):
     stop_requested = Signal(list)          # list of group keys
     keep_requested = Signal(str, bool)
@@ -167,11 +295,12 @@ class ProcessesPage(QWidget):
     def __init__(self, config):
         super().__init__()
         self.config = config
+        self.now = 0.0
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 20, 24, 20)
+        lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(12)
         top = QHBoxLayout()
-        top.addWidget(title("Running programs"))
+        top.addWidget(title("Processes"))
         top.addStretch()
         self.summary = muted("", wrap=False)
         top.addWidget(self.summary)
@@ -179,20 +308,24 @@ class ProcessesPage(QWidget):
 
         bar = QHBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search programs…")
+        self.search.setPlaceholderText("Type a name to search")
         self.search.setClearButtonEnabled(True)
-        bar.addWidget(self.search, 1)
-        self.show_prot = QCheckBox("Show protected")
-        self.show_prot.setChecked(True)
+        self.search.addAction(theme.glyph_icon(theme.G.SEARCH, theme.TEXT3, 14), QLineEdit.LeadingPosition)
+        self.search.setMaximumWidth(360)
+        bar.addWidget(self.search)
+        bar.addStretch()
+        self.show_prot = QCheckBox("Show Windows processes")
+        self.show_prot.setChecked(False)
         bar.addWidget(self.show_prot)
-        self.stop_btn = QPushButton("Stop selected")
-        self.stop_btn.setObjectName("danger")
+        self.stop_btn = QPushButton("End task")
+        self.stop_btn.setMinimumWidth(100)
         self.stop_btn.setEnabled(False)
         bar.addWidget(self.stop_btn)
         lay.addLayout(bar)
 
         self.model = ProcessModel()
         self.proxy = ProcessFilter()
+        self.proxy.set_show_protected(False)
         self.proxy.setSourceModel(self.model)
         self.table = QTableView()
         self.table.setModel(self.proxy)
@@ -200,23 +333,36 @@ class ProcessesPage(QWidget):
         self.table.sortByColumn(1, Qt.DescendingOrder)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.table.setAlternatingRowColors(True)
         self.table.setShowGrid(False)
+        self.table.setMouseTracking(True)
+        self.table.setWordWrap(False)
+        self.table.setIconSize(QSize(18, 18))
         self.table.verticalHeader().hide()
-        self.table.verticalHeader().setDefaultSectionSize(30)
+        self.table.verticalHeader().setDefaultSectionSize(32)
+        self.table.horizontalHeader().setHighlightSections(False)
+        self.table.horizontalHeader().setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
         h = self.table.horizontalHeader()
-        for c, w in zip(range(0, 7), [260, 95, 70, 70, 100, 70, 110]):
+        h.setSectionResizeMode(0, QHeaderView.Stretch)
+        for c, w in zip(range(1, 8), [96, 66, 66, 100, 76, 112, 190]):
             h.setSectionResizeMode(c, QHeaderView.Interactive)
             self.table.setColumnWidth(c, w)
-        h.setSectionResizeMode(7, QHeaderView.Stretch)
-        lay.addWidget(self.table, 1)
+        h.setMinimumSectionSize(50)
+        body = QHBoxLayout()
+        body.setSpacing(12)
+        body.addWidget(self.table, 1)
+        self.details = DetailsPane()
+        self.details.hide()
+        body.addWidget(self.details)
+        lay.addLayout(body, 1)
 
         self.search.textChanged.connect(self.proxy.set_text)
         self.show_prot.toggled.connect(self.proxy.set_show_protected)
         self.table.customContextMenuRequested.connect(self._menu)
         self.table.selectionModel().selectionChanged.connect(self._sel_changed)
         self.stop_btn.clicked.connect(lambda: self.stop_requested.emit(self.selected_keys(stoppable=True)))
+        self.details.stop.connect(lambda k: self.stop_requested.emit([k]))
+        self.details.keep.connect(self.keep_requested.emit)
 
     def selected(self):
         rows = {self.proxy.mapToSource(i).row() for i in self.table.selectionModel().selectedRows()}
@@ -226,12 +372,41 @@ class ProcessesPage(QWidget):
         return [g.key for g in self.selected() if not stoppable or (not g.protected and g.stoppable_pids)]
 
     def _sel_changed(self, *_):
-        self.stop_btn.setEnabled(bool(self.selected_keys(stoppable=True)))
+        sel = self.selected()
+        n = len(self.selected_keys(stoppable=True))
+        self.stop_btn.setEnabled(bool(n))
+        self.stop_btn.setText(f"End task ({n})" if n > 1 else "End task")
+        self.details.show_group(sel[0] if sel else None, self.now)
+        self.details.setVisible(bool(sel))
+        for c in (4, 5, 6):
+            self.table.setColumnHidden(c, bool(sel))
+
+    def select_key(self, key: str):
+        """Select and reveal one program (used by Home and the tiles)."""
+        g = next((x for x in self.model.rows if x.key == key), None)
+        if g and g.protected and not self.show_prot.isChecked():
+            self.show_prot.setChecked(True)
+        self.search.clear()
+        row = self.model.index_of.get(key)
+        if row is None:
+            return
+        idx = self.proxy.mapFromSource(self.model.index(row, 0))
+        if idx.isValid():
+            self.table.selectRow(idx.row())
+            self.table.scrollTo(idx, QAbstractItemView.PositionAtCenter)
+
+    def sort_by(self, column: int):
+        self.table.sortByColumn(column, Qt.DescendingOrder)
 
     def update_snapshot(self, snap):
+        self.now = snap.ts
         self.model.update_groups(snap.groups, snap.ts)
         self.summary.setText(f"{len(snap.groups)} programs · {sum(g.count for g in snap.groups)} processes")
-        self._sel_changed()
+        sel = self.selected()
+        if sel:
+            self.details.show_group(sel[0], self.now)
+        n = len(self.selected_keys(stoppable=True))
+        self.stop_btn.setEnabled(bool(n))
 
     def _menu(self, pos):
         sel = self.selected()
@@ -240,25 +415,25 @@ class ProcessesPage(QWidget):
         g = sel[0]
         m = QMenu(self)
         stoppable = [x for x in sel if not x.protected and x.stoppable_pids]
-        a = QAction(f"Stop {g.display}" if len(sel) == 1 else f"Stop {len(stoppable)} programs", m)
+        a = QAction(theme.glyph_icon("\ue711"), "End task" if len(sel) == 1 else f"End {len(stoppable)} tasks", m)
         a.setEnabled(bool(stoppable))
         a.triggered.connect(lambda: self.stop_requested.emit([x.key for x in stoppable]))
         m.addAction(a)
         if g.protected:
-            info = QAction(f"🔒 {g.protected}", m)
+            info = QAction(theme.glyph_icon(theme.G.LOCK, theme.TEXT3), f"Protected: {g.protected}", m)
             info.setEnabled(False)
             m.addAction(info)
         m.addSeparator()
-        k = QAction("Remove from 'Always keep'" if g.kept else "Always keep (never suggest)", m)
+        k = QAction(theme.glyph_icon(theme.G.PIN), "Remove from Always keep" if g.kept else "Always keep", m)
         k.triggered.connect(lambda: self.keep_requested.emit(g.key, not g.kept))
         m.addAction(k)
-        pm = m.addMenu("Add to Boost profile")
+        pm = m.addMenu(theme.glyph_icon(theme.G.ROCKET), "Add to Boost profile")
         for name in sorted(self.config.profiles):
             act = pm.addAction(name)
             act.triggered.connect(lambda _=False, n=name: [self.add_to_profile.emit(n, x.key) for x in sel])
         pm.setEnabled(bool(self.config.profiles))
         m.addSeparator()
-        o = QAction("Open file location", m)
+        o = QAction(theme.glyph_icon(theme.G.FOLDER), "Open file location", m)
         o.setEnabled(bool(g.exe))
         o.triggered.connect(lambda: open_in_explorer(g.exe))
         m.addAction(o)

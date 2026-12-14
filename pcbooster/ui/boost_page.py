@@ -1,13 +1,23 @@
 """Boost page: named lists of programs to stop together, e.g. before gaming."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem, QMessageBox,
                                QPushButton, QVBoxLayout, QWidget)
 
+from ..core.config import profile_description
 from ..core.suggest import fmt_bytes
 from . import theme
-from .widgets import card, muted, title
+from .widgets import card, icon_button, muted, secondary, title
+
+PROFILE_GLYPHS = {
+    "Gaming": theme.G.GAME, "Video editing": theme.G.VIDEO, "Programming": theme.G.CODE,
+    "Streaming": theme.G.BROADCAST, "Office & study": theme.G.BOOK, "Battery saver": theme.G.BATTERY,
+}
+
+
+def profile_icon(name):
+    return theme.glyph_icon(PROFILE_GLYPHS.get(name, theme.G.STAR), theme.ACCENT, 16)
 
 
 class BoostPage(QWidget):
@@ -18,11 +28,11 @@ class BoostPage(QWidget):
         self.config = config
         self.snap = None
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 20, 24, 20)
+        lay.setContentsMargins(36, 26, 36, 20)
         lay.setSpacing(12)
-        lay.addWidget(title("Boost profiles"))
-        lay.addWidget(muted("Save a set of programs to stop together, for example before playing a game. "
-                            "Applying a profile always asks first, and protected programs are skipped."))
+        lay.addWidget(title("Boost"))
+        lay.addWidget(secondary("Pick what you're about to do. PC Booster ends the programs that get in the way "
+                                "of it. You always see the list first, and Windows programs are never touched."))
         body = QHBoxLayout()
         body.setSpacing(14)
 
@@ -31,14 +41,17 @@ class BoostPage(QWidget):
         ll.setContentsMargins(12, 12, 12, 12)
         ll.addWidget(muted("Profiles", wrap=False))
         self.profiles = QListWidget()
+        self.profiles.setIconSize(QSize(18, 18))
         ll.addWidget(self.profiles, 1)
         pb = QHBoxLayout()
-        self.new_btn = QPushButton("New")
-        self.ren_btn = QPushButton("Rename")
-        self.del_btn = QPushButton("Delete")
-        self.del_btn.setObjectName("ghost")
-        for b in (self.new_btn, self.ren_btn, self.del_btn):
-            pb.addWidget(b)
+        self.new_btn = icon_button(theme.G.ADD, "New profile")
+        self.ren_btn = icon_button(theme.G.RENAME)
+        self.ren_btn.setToolTip("Rename profile")
+        self.del_btn = icon_button(theme.G.DELETE, "", "subtle")
+        self.del_btn.setToolTip("Delete profile")
+        pb.addWidget(self.new_btn, 1)
+        pb.addWidget(self.ren_btn)
+        pb.addWidget(self.del_btn)
         ll.addLayout(pb)
         left.setFixedWidth(280)
         body.addWidget(left)
@@ -51,10 +64,11 @@ class BoostPage(QWidget):
         self.pname = title("")
         hdr.addWidget(self.pname)
         hdr.addStretch()
-        self.apply_btn = QPushButton("⚡  Apply profile")
-        self.apply_btn.setObjectName("primary")
+        self.apply_btn = icon_button(theme.G.ROCKET, "Boost now", "accent")
         hdr.addWidget(self.apply_btn)
         rl.addLayout(hdr)
+        self.desc = secondary("")
+        rl.addWidget(self.desc)
         self.running_lbl = muted("")
         rl.addWidget(self.running_lbl)
         self.programs = QListWidget()
@@ -67,8 +81,7 @@ class BoostPage(QWidget):
         self.add_combo.lineEdit().setPlaceholderText("Pick a running program or type an exe name, e.g. spotify.exe")
         add.addWidget(self.add_combo, 1)
         self.add_btn = QPushButton("Add")
-        self.rem_btn = QPushButton("Remove selected")
-        self.rem_btn.setObjectName("ghost")
+        self.rem_btn = icon_button(theme.G.DELETE, "Remove", "subtle")
         add.addWidget(self.add_btn)
         add.addWidget(self.rem_btn)
         rl.addLayout(add)
@@ -93,8 +106,9 @@ class BoostPage(QWidget):
         sel = select or self.current()
         self.profiles.blockSignals(True)
         self.profiles.clear()
-        for n in sorted(self.config.profiles):
-            self.profiles.addItem(n)
+        order = list(PROFILE_GLYPHS)
+        for n in sorted(self.config.profiles, key=lambda n: (order.index(n) if n in order else 99, n.lower())):
+            self.profiles.addItem(QListWidgetItem(profile_icon(n), n))
         self.profiles.blockSignals(False)
         items = self.profiles.findItems(sel, Qt.MatchExactly) if sel else []
         self.profiles.setCurrentItem(items[0] if items else self.profiles.item(0))
@@ -105,6 +119,7 @@ class BoostPage(QWidget):
         for w in (self.apply_btn, self.add_btn, self.rem_btn, self.ren_btn, self.del_btn, self.add_combo):
             w.setEnabled(has)
         self.pname.setText(name or "No profile yet. Click New.")
+        self.desc.setText(profile_description(name) if name else "")
         self.programs.clear()
         if not name:
             self.running_lbl.setText("")
@@ -127,9 +142,10 @@ class BoostPage(QWidget):
         by = self.snap.by_key()
         run = [by[e] for e in self.config.profiles.get(name, []) if e in by and not by[e].protected]
         ram = sum(g.stoppable_ram for g in run)
-        self.running_lbl.setText(f"{len(run)} of {len(self.config.profiles.get(name, []))} programs running now · "
-                                 f"applying frees about {fmt_bytes(ram)}" if run else
-                                 "None of these programs are running right now.")
+        self.running_lbl.setText(f"{len(run)} of {len(self.config.profiles.get(name, []))} programs in this profile "
+                                 f"are running now. Boosting frees about {fmt_bytes(ram)}." if run else
+                                 "None of the programs in this profile are running right now.")
+        self.apply_btn.setEnabled(bool(run))
 
     def update_snapshot(self, snap):
         first = self.snap is None
